@@ -1,7 +1,12 @@
 package com.petsalud.backendpetsalud.controller;
 
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,19 +20,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.LinkedHashMap;
 
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 /** Valida campos obligatorios en la capa web antes de delegar al servicio simulado. */
 @ExtendWith(MockitoExtension.class)
 class UsuarioRegistroTest {
 
-    @Mock
-    private UsuarioService usuarioService;
+    @Mock private UsuarioService usuarioService;
 
-    @InjectMocks
-    private UsuarioController usuarioController;
+    @InjectMocks private UsuarioController usuarioController;
 
     private MockMvc mvc;
 
@@ -47,9 +46,10 @@ class UsuarioRegistroTest {
         datos.put("direccion", "Avenida de prueba 123");
         datos.remove(campo);
 
-        mvc.perform(post("/api/usuarios/registro")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(datos)))
+        mvc.perform(
+                        post("/api/usuarios/registro")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(new ObjectMapper().writeValueAsString(datos)))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(usuarioService);

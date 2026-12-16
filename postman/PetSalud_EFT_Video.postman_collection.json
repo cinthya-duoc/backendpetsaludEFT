@@ -1,0 +1,1464 @@
+{
+  "info": {
+    "_postman_id": "f833196b-5cc4-44e9-b447-9cf74d4d9790",
+    "name": "PetSalud EFT - Demostracion del video",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Coleccion preparada para demostracion selectiva EFT. Ejecuta los tres logins antes de grabar; cada solicitud ya utiliza su token. Configura passwords solo en el entorno local importado. Las solicitudes de compra y aviso modifican datos de prueba; no ejecutes toda la coleccion reiteradamente. Los IDs son los usados en las evidencias EFT. La coleccion S3 es un antecedente separado."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "emailAdmin",
+      "value": "gerente.prueba@petsalud.cl",
+      "type": "string"
+    },
+    {
+      "key": "emailVeterinario",
+      "value": "prueba.veterinario@petsalud.cl",
+      "type": "string"
+    },
+    {
+      "key": "emailCliente",
+      "value": "prueba.seguridad@petsalud.cl",
+      "type": "string"
+    },
+    {
+      "key": "usuarioId",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "mascotaId",
+      "value": "9",
+      "type": "string"
+    },
+    {
+      "key": "expedienteId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "sucursalId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "otraSucursalId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "productoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "inventarioId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "servicioRealizadoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "desde",
+      "value": "2026-01-01",
+      "type": "string"
+    },
+    {
+      "key": "hasta",
+      "value": "2026-12-31",
+      "type": "string"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenVeterinario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenCliente",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Login una vez por rol",
+      "item": [
+        {
+          "name": "Login Admin - guarda token automaticamente",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completa passwordAdmin en el entorno local. El script prepara el body y guarda tokenAdmin. No muestra ni registra la contraseña."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.environment.get(\"passwordAdmin\");",
+                  "if (!password) { pm.execution.skipRequest(); throw new Error(\"Completa la contraseña en el entorno local EFT Video.\"); }",
+                  "pm.request.body.update(JSON.stringify({",
+                  "  email: pm.collectionVariables.get(\"emailAdmin\"), password: password",
+                  "}));",
+                  "pm.collectionVariables.unset(\"tokenAdmin\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().token;",
+                  "  pm.test(\"JWT recibido\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+                  "  if (typeof token === \"string\" && token) pm.collectionVariables.set(\"tokenAdmin\", token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Veterinario - guarda token automaticamente",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completa passwordVeterinario en el entorno local. El script prepara el body y guarda tokenVeterinario. No muestra ni registra la contraseña."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.environment.get(\"passwordVeterinario\");",
+                  "if (!password) { pm.execution.skipRequest(); throw new Error(\"Completa la contraseña en el entorno local EFT Video.\"); }",
+                  "pm.request.body.update(JSON.stringify({",
+                  "  email: pm.collectionVariables.get(\"emailVeterinario\"), password: password",
+                  "}));",
+                  "pm.collectionVariables.unset(\"tokenVeterinario\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().token;",
+                  "  pm.test(\"JWT recibido\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+                  "  if (typeof token === \"string\" && token) pm.collectionVariables.set(\"tokenVeterinario\", token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Cliente - guarda token automaticamente",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Completa passwordCliente en el entorno local. El script prepara el body y guarda tokenCliente. No muestra ni registra la contraseña."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.environment.get(\"passwordCliente\");",
+                  "if (!password) { pm.execution.skipRequest(); throw new Error(\"Completa la contraseña en el entorno local EFT Video.\"); }",
+                  "pm.request.body.update(JSON.stringify({",
+                  "  email: pm.collectionVariables.get(\"emailCliente\"), password: password",
+                  "}));",
+                  "pm.collectionVariables.unset(\"tokenCliente\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().token;",
+                  "  pm.test(\"JWT recibido\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+                  "  if (typeof token === \"string\" && token) pm.collectionVariables.set(\"tokenCliente\", token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Expediente y permisos",
+      "item": [
+        {
+          "name": "01 CLIENTE consulta su mascota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/mascotas/{{mascotaId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 VETERINARIO actualiza expediente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes/{{expedienteId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Control de seguimiento EFT\",\n  \"diagnostico\": \"Paciente estable en seguimiento\",\n  \"tratamiento\": \"Mantener controles preventivos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenVeterinario\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Veterinario en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 VETERINARIO confirma actualizacion guardada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes/{{expedienteId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenVeterinario\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Veterinario en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 CLIENTE intenta editar expediente - 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes/{{expedienteId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Control de seguimiento EFT\",\n  \"diagnostico\": \"Paciente estable en seguimiento\",\n  \"tratamiento\": \"Mantener controles preventivos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Venta por sucursal y puntos",
+      "item": [
+        {
+          "name": "05 ADMIN stock antes de comprar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sucursales/{{sucursalId}}/inventario/{{productoId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 CLIENTE compra una unidad - modifica stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas",
+            "description": "Crea una venta real de prueba y descuenta una unidad. Repetir solo si hay stock disponible.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"sucursalId\": {{sucursalId}},\n  \"detalles\": [{\"productoId\": {{productoId}}, \"cantidad\": 1}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));",
+                  "if (pm.response.code === 201) {",
+                  "pm.collectionVariables.set(\"ventaDemoId\", String(pm.response.json().id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 ADMIN stock despues de comprar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sucursales/{{sucursalId}}/inventario/{{productoId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 ADMIN otra sucursal conserva stock",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sucursales/{{otraSucursalId}}/inventario/{{productoId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 CLIENTE consulta puntos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/{{usuarioId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Reportes y autorizacion",
+      "item": [
+        {
+          "name": "10 ADMIN productos mas vendidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/productos-mas-vendidos?desde={{desde}}&hasta={{hasta}}&sucursalId={{sucursalId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 ADMIN tendencias de compras",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/tendencias-compras?desde={{desde}}&hasta={{hasta}}&sucursalId={{sucursalId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 ADMIN servicios mas demandados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/servicios-mas-demandados?desde={{desde}}&hasta={{hasta}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 CLIENTE intenta consultar reporte - 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/productos-mas-vendidos?desde={{desde}}&hasta={{hasta}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Avisos y recordatorios",
+      "item": [
+        {
+          "name": "14 CLIENTE consulta avisos y recordatorios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/{{usuarioId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 ADMIN envia aviso de adopcion - crea aviso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/{{usuarioId}}",
+            "description": "Cada ejecucion crea un aviso nuevo para el cliente de prueba.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"Adopción\",\n  \"mensaje\": \"Campana de adopcion EFT de demostracion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 CLIENTE comprueba aviso recibido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/{{usuarioId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Apoyo opcional para preguntas",
+      "item": [
+        {
+          "name": "Historial clinico de la mascota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes/mascota/{{mascotaId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vacunas de la mascota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vacunaciones/mascota/{{mascotaId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resultados de laboratorio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/resultados-laboratorio/mascota/{{mascotaId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seguimientos de salud",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/seguimientos-salud/mascota/{{mascotaId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenCliente\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Cliente en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pedidos de reposicion de la sucursal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos-reposicion/sucursal/{{sucursalId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Configuracion de reposicion del inventario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/configuraciones-reposicion/inventario/{{inventarioId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenAdmin\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Admin en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VETERINARIO consulta un servicio realizado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/hal+json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/servicios-realizados/{{servicioRealizadoId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVeterinario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"tokenVeterinario\")) {",
+                  "  pm.execution.skipRequest();",
+                  "  throw new Error(\"Ejecuta primero el login de Veterinario en la carpeta 00.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HAL\", () => pm.expect(pm.response.json()).to.have.property(\"_links\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

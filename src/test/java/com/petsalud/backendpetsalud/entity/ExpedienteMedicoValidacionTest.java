@@ -1,8 +1,11 @@
 package com.petsalud.backendpetsalud.entity;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -10,8 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class ExpedienteMedicoValidacionTest {
 
@@ -36,8 +37,7 @@ class ExpedienteMedicoValidacionTest {
 
         assertTrue(
                 validator.validate(registro).isEmpty(),
-                "Un registro con campos clínicos válidos no debe tener infracciones"
-        );
+                "Un registro con campos clínicos válidos no debe tener infracciones");
     }
 
     @ParameterizedTest(name = "{0}: rechaza valor [{1}]")
@@ -58,28 +58,31 @@ class ExpedienteMedicoValidacionTest {
         assertFalse(infracciones.isEmpty());
 
         assertTrue(
-                infracciones.stream().anyMatch(infraccion ->
-                        infraccion.getPropertyPath().toString().equals(campo)
-                                && infraccion.getConstraintDescriptor()
-                                .getAnnotation().annotationType()
-                                .equals(jakarta.validation.constraints.NotBlank.class)
-                ),
-                "Debe detectarse la restricción NotBlank en " + campo
-        );
+                infracciones.stream()
+                        .anyMatch(
+                                infraccion ->
+                                        infraccion.getPropertyPath().toString().equals(campo)
+                                                && infraccion
+                                                        .getConstraintDescriptor()
+                                                        .getAnnotation()
+                                                        .annotationType()
+                                                        .equals(
+                                                                jakarta.validation.constraints
+                                                                        .NotBlank.class)),
+                "Debe detectarse la restricción NotBlank en " + campo);
     }
 
-    static Stream<org.junit.jupiter.params.provider.Arguments>
-    camposObligatoriosInvalidos() {
+    static Stream<org.junit.jupiter.params.provider.Arguments> camposObligatoriosInvalidos() {
         // Cada campo se prueba con null, cadena vacía y espacios.
         return Stream.of("descripcion", "diagnostico", "tratamiento")
-                .flatMap(campo -> Stream.of(
-                        org.junit.jupiter.params.provider.Arguments.of(
-                                campo, (String) null),
-                        org.junit.jupiter.params.provider.Arguments.of(
-                                campo, ""),
-                        org.junit.jupiter.params.provider.Arguments.of(
-                                campo, "   ")
-                ));
+                .flatMap(
+                        campo ->
+                                Stream.of(
+                                        org.junit.jupiter.params.provider.Arguments.of(
+                                                campo, (String) null),
+                                        org.junit.jupiter.params.provider.Arguments.of(campo, ""),
+                                        org.junit.jupiter.params.provider.Arguments.of(
+                                                campo, "   ")));
     }
 
     private static ExpedienteMedico registroValido() {
@@ -98,8 +101,7 @@ class ExpedienteMedicoValidacionTest {
 
         assertTrue(
                 validator.validate(registro).isEmpty(),
-                "El límite de 1000 caracteres debe aceptarse en " + campo
-        );
+                "El límite de 1000 caracteres debe aceptarse en " + campo);
     }
 
     @ParameterizedTest(name = "{0}: rechaza 1001 caracteres")
@@ -110,14 +112,18 @@ class ExpedienteMedicoValidacionTest {
 
         // Identificamos la restricción exacta que debe detectar el exceso.
         assertTrue(
-                validator.validate(registro).stream().anyMatch(infraccion ->
-                        infraccion.getPropertyPath().toString().equals(campo)
-                                && infraccion.getConstraintDescriptor()
-                                .getAnnotation().annotationType()
-                                .equals(jakarta.validation.constraints.Size.class)
-                ),
-                "Debe detectarse la restricción Size en " + campo
-        );
+                validator.validate(registro).stream()
+                        .anyMatch(
+                                infraccion ->
+                                        infraccion.getPropertyPath().toString().equals(campo)
+                                                && infraccion
+                                                        .getConstraintDescriptor()
+                                                        .getAnnotation()
+                                                        .annotationType()
+                                                        .equals(
+                                                                jakarta.validation.constraints.Size
+                                                                        .class)),
+                "Debe detectarse la restricción Size en " + campo);
     }
 
     @ParameterizedTest(name = "{0}: rechaza etiquetas HTML")
@@ -128,14 +134,18 @@ class ExpedienteMedicoValidacionTest {
 
         // Comprobamos la lista de caracteres permitidos de la entidad.
         assertTrue(
-                validator.validate(registro).stream().anyMatch(infraccion ->
-                        infraccion.getPropertyPath().toString().equals(campo)
-                                && infraccion.getConstraintDescriptor()
-                                .getAnnotation().annotationType()
-                                .equals(jakarta.validation.constraints.Pattern.class)
-                ),
-                "Debe detectarse la restricción Pattern en " + campo
-        );
+                validator.validate(registro).stream()
+                        .anyMatch(
+                                infraccion ->
+                                        infraccion.getPropertyPath().toString().equals(campo)
+                                                && infraccion
+                                                        .getConstraintDescriptor()
+                                                        .getAnnotation()
+                                                        .annotationType()
+                                                        .equals(
+                                                                jakarta.validation.constraints
+                                                                        .Pattern.class)),
+                "Debe detectarse la restricción Pattern en " + campo);
     }
 
     static Stream<String> camposClinicos() {
@@ -143,8 +153,7 @@ class ExpedienteMedicoValidacionTest {
     }
 
     // Método auxiliar: permite cambiar un campo sin repetir la preparación.
-    private static void asignarCampo(
-            ExpedienteMedico registro, String campo, String valor) {
+    private static void asignarCampo(ExpedienteMedico registro, String campo, String valor) {
 
         switch (campo) {
             case "descripcion" -> registro.setDescripcion(valor);
@@ -153,5 +162,4 @@ class ExpedienteMedicoValidacionTest {
             default -> throw new IllegalArgumentException("Campo desconocido");
         }
     }
-
 }

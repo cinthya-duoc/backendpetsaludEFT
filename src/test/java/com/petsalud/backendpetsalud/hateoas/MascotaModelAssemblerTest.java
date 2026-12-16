@@ -1,6 +1,9 @@
 package com.petsalud.backendpetsalud.hateoas;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.petsalud.backendpetsalud.entity.Mascota;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,12 +11,9 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class MascotaModelAssemblerTest {
 
-    private final MascotaModelAssembler assembler =
-            new MascotaModelAssembler();
+    private final MascotaModelAssembler assembler = new MascotaModelAssembler();
 
     @BeforeEach
     void prepararPeticion() {
@@ -24,9 +24,7 @@ class MascotaModelAssemblerTest {
         request.setServerName("api.petsalud.test");
         request.setServerPort(443);
 
-        RequestContextHolder.setRequestAttributes(
-                new ServletRequestAttributes(request)
-        );
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
     }
 
     @AfterEach
@@ -49,16 +47,13 @@ class MascotaModelAssemblerTest {
         // Verificamos relaciones, servidor e identificador del recurso.
         assertEquals(
                 "https://api.petsalud.test/api/mascotas/9",
-                modelo.getRequiredLink("self").getHref()
-        );
+                modelo.getRequiredLink("self").getHref());
         assertEquals(
                 "https://api.petsalud.test/api/citas/mascota/9",
-                modelo.getRequiredLink("citas").getHref()
-        );
+                modelo.getRequiredLink("citas").getHref());
         assertEquals(
                 "https://api.petsalud.test/api/expedientes/mascota/9",
-                modelo.getRequiredLink("expedientes").getHref()
-        );
+                modelo.getRequiredLink("expedientes").getHref());
 
         assertEquals(3, modelo.getLinks().toList().size());
     }
@@ -73,15 +68,12 @@ class MascotaModelAssemblerTest {
         // Detecta enlaces que accidentalmente usen un ID fijo.
         assertEquals(
                 "https://api.petsalud.test/api/mascotas/25",
-                modelo.getRequiredLink("self").getHref()
-        );
+                modelo.getRequiredLink("self").getHref());
         assertEquals(
                 "https://api.petsalud.test/api/citas/mascota/25",
-                modelo.getRequiredLink("citas").getHref()
-        );
+                modelo.getRequiredLink("citas").getHref());
         assertEquals(
                 "https://api.petsalud.test/api/expedientes/mascota/25",
-                modelo.getRequiredLink("expedientes").getHref()
-        );
+                modelo.getRequiredLink("expedientes").getHref());
     }
 }

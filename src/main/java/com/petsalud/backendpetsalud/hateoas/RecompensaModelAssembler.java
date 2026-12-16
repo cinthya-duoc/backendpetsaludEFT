@@ -1,18 +1,19 @@
 package com.petsalud.backendpetsalud.hateoas;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 import com.petsalud.backendpetsalud.controller.RecompensaController;
 import com.petsalud.backendpetsalud.controller.UsuarioController;
 import com.petsalud.backendpetsalud.entity.Recompensa;
+
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.RepresentationModelAssembler;
 import org.springframework.stereotype.Component;
 
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
-
 /**
- * Añade enlaces de consulta sin modificar puntos ni asociaciones.
- * Los destinos conservan sus controles de autenticación y propiedad.
+ * Añade enlaces de consulta sin modificar puntos ni asociaciones. Los destinos conservan sus
+ * controles de autenticación y propiedad.
  */
 @Component
 public class RecompensaModelAssembler
@@ -20,26 +21,34 @@ public class RecompensaModelAssembler
 
     @Override
     public EntityModel<Recompensa> toModel(Recompensa recompensa) {
-        EntityModel<Recompensa> modelo = EntityModel.of(
-                recompensa,
-                linkTo(methodOn(RecompensaController.class)
-                        .obtenerRecompensaPorId(recompensa.getId())).withSelfRel()
-        );
+        EntityModel<Recompensa> modelo =
+                EntityModel.of(
+                        recompensa,
+                        linkTo(
+                                        methodOn(RecompensaController.class)
+                                                .obtenerRecompensaPorId(recompensa.getId()))
+                                .withSelfRel());
 
         // Evita publicar rutas incompletas si el titular o su ID están ausentes.
         if (recompensa.getUsuario() != null && recompensa.getUsuario().getId() != null) {
             Long usuarioId = recompensa.getUsuario().getId();
             modelo.add(
-                    linkTo(methodOn(RecompensaController.class)
-                            .listarRecompensasPorUsuario(usuarioId)).withRel("recompensas-usuario"),
-                    linkTo(methodOn(UsuarioController.class)
-                            .obtenerUsuarioPorId(usuarioId)).withRel("usuario")
-            );
+                    linkTo(
+                                    methodOn(RecompensaController.class)
+                                            .listarRecompensasPorUsuario(usuarioId))
+                            .withRel("recompensas-usuario"),
+                    linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(usuarioId))
+                            .withRel("usuario"));
         }
         // Descubre la operación mediante POST con body {"puntos": cantidad}; no es un GET.
-        if (recompensa.getId() != null && recompensa.getPuntos() != null && recompensa.getPuntos() > 0) {
-            modelo.add(linkTo(methodOn(RecompensaController.class)
-                    .canjearPuntos(recompensa.getId(), null)).withRel("canjear"));
+        if (recompensa.getId() != null
+                && recompensa.getPuntos() != null
+                && recompensa.getPuntos() > 0) {
+            modelo.add(
+                    linkTo(
+                                    methodOn(RecompensaController.class)
+                                            .canjearPuntos(recompensa.getId(), null))
+                            .withRel("canjear"));
         }
         return modelo;
     }

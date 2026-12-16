@@ -1,10 +1,17 @@
 package com.petsalud.backendpetsalud.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import com.petsalud.backendpetsalud.entity.Cita;
+import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -12,29 +19,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import com.petsalud.backendpetsalud.entity.Cita;
-import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import java.time.LocalDate;
 import java.util.List;
-
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 class MascotaServiceImplTest {
 
-    @Mock
-    private MascotaRepository mascotaRepository;
+    @Mock private MascotaRepository mascotaRepository;
 
-    @Mock
-    private UsuarioRepository usuarioRepository;
+    @Mock private UsuarioRepository usuarioRepository;
 
     // Probamos el servicio real con persistencia simulada.
-    @InjectMocks
-    private MascotaServiceImpl mascotaService;
+    @InjectMocks private MascotaServiceImpl mascotaService;
 
     @Test
     void registraLaMascotaConElPropietarioSolicitado() {
@@ -46,8 +43,7 @@ class MascotaServiceImplTest {
         mascota.setNombre("Luna");
         mascota.setEspecie("Canino");
 
-        when(usuarioRepository.findById(3L))
-                .thenReturn(Optional.of(propietario));
+        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(propietario));
 
         when(mascotaRepository.save(any(Mascota.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
@@ -55,8 +51,7 @@ class MascotaServiceImplTest {
         Mascota resultado = mascotaService.registrarMascota(mascota, 3L);
 
         // Inspeccionamos la asociación enviada al repositorio.
-        ArgumentCaptor<Mascota> captor =
-                ArgumentCaptor.forClass(Mascota.class);
+        ArgumentCaptor<Mascota> captor = ArgumentCaptor.forClass(Mascota.class);
 
         verify(mascotaRepository).save(captor.capture());
 
@@ -66,25 +61,23 @@ class MascotaServiceImplTest {
                 () -> assertSame(mascota, resultado),
                 () -> assertSame(propietario, guardada.getPropietario()),
                 () -> assertEquals("Luna", guardada.getNombre()),
-                () -> assertEquals("Canino", guardada.getEspecie())
-        );
+                () -> assertEquals("Canino", guardada.getEspecie()));
 
         verify(usuarioRepository).findById(3L);
     }
 
     @Test
     void rechazaElRegistroCuandoElPropietarioNoExiste() {
-        when(usuarioRepository.findById(99L))
-                .thenReturn(Optional.empty());
+        when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
 
         Mascota mascota = new Mascota();
         mascota.setNombre("Luna");
         mascota.setEspecie("Canino");
 
-        IllegalArgumentException error = assertThrows(
-                IllegalArgumentException.class,
-                () -> mascotaService.registrarMascota(mascota, 99L)
-        );
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> mascotaService.registrarMascota(mascota, 99L));
 
         assertEquals("Propietario no encontrado", error.getMessage());
 
@@ -128,15 +121,13 @@ class MascotaServiceImplTest {
         otroPropietario.setId(5L);
         cambios.setPropietario(otroPropietario);
 
-        when(mascotaRepository.findById(2L))
-                .thenReturn(Optional.of(existente));
+        when(mascotaRepository.findById(2L)).thenReturn(Optional.of(existente));
         when(mascotaRepository.save(any(Mascota.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
 
         Mascota resultado = mascotaService.actualizarMascota(2L, cambios);
 
-        ArgumentCaptor<Mascota> captor =
-                ArgumentCaptor.forClass(Mascota.class);
+        ArgumentCaptor<Mascota> captor = ArgumentCaptor.forClass(Mascota.class);
 
         verify(mascotaRepository).save(captor.capture());
         Mascota guardada = captor.getValue();
@@ -147,30 +138,27 @@ class MascotaServiceImplTest {
                 () -> assertEquals("Lunita", guardada.getNombre()),
                 () -> assertEquals("Canino", guardada.getEspecie()),
                 () -> assertEquals("Mestizo", guardada.getRaza()),
-                () -> assertEquals(
-                        LocalDate.of(2020, 5, 10), guardada.getFechaNacimiento()),
+                () -> assertEquals(LocalDate.of(2020, 5, 10), guardada.getFechaNacimiento()),
                 () -> assertEquals("Hembra", guardada.getSexo()),
                 () -> assertSame(propietario, guardada.getPropietario()),
                 () -> assertSame(citas, guardada.getCitas()),
                 () -> assertSame(expedientes, guardada.getExpedientesMedicos()),
                 () -> assertSame(guardada, cita.getMascota()),
-                () -> assertSame(guardada, expediente.getMascota())
-        );
+                () -> assertSame(guardada, expediente.getMascota()));
     }
 
     @Test
     void rechazaLaActualizacionDeUnaMascotaInexistente() {
-        when(mascotaRepository.findById(99L))
-                .thenReturn(Optional.empty());
+        when(mascotaRepository.findById(99L)).thenReturn(Optional.empty());
 
         Mascota cambios = new Mascota();
         cambios.setNombre("Lunita");
         cambios.setEspecie("Canino");
 
-        IllegalArgumentException error = assertThrows(
-                IllegalArgumentException.class,
-                () -> mascotaService.actualizarMascota(99L, cambios)
-        );
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> mascotaService.actualizarMascota(99L, cambios));
 
         assertEquals("Mascota no encontrada", error.getMessage());
 
@@ -185,8 +173,7 @@ class MascotaServiceImplTest {
         mascota.setId(2L);
         mascota.setNombre("Luna");
 
-        when(mascotaRepository.findById(2L))
-                .thenReturn(Optional.of(mascota));
+        when(mascotaRepository.findById(2L)).thenReturn(Optional.of(mascota));
 
         Optional<Mascota> resultado = mascotaService.obtenerMascotaPorId(2L);
 
@@ -197,8 +184,7 @@ class MascotaServiceImplTest {
 
     @Test
     void devuelveOptionalVacioCuandoLaMascotaNoExiste() {
-        when(mascotaRepository.findById(99L))
-                .thenReturn(Optional.empty());
+        when(mascotaRepository.findById(99L)).thenReturn(Optional.empty());
 
         Optional<Mascota> resultado = mascotaService.obtenerMascotaPorId(99L);
 
@@ -221,11 +207,9 @@ class MascotaServiceImplTest {
 
         List<Mascota> mascotas = List.of(primera, segunda);
 
-        when(mascotaRepository.findByPropietarioId(3L))
-                .thenReturn(mascotas);
+        when(mascotaRepository.findByPropietarioId(3L)).thenReturn(mascotas);
 
-        List<Mascota> resultado =
-                mascotaService.listarMascotasPorPropietario(3L);
+        List<Mascota> resultado = mascotaService.listarMascotasPorPropietario(3L);
 
         // El servicio debe consultar usando el propietario solicitado.
         assertSame(mascotas, resultado);
@@ -235,11 +219,9 @@ class MascotaServiceImplTest {
 
     @Test
     void devuelveListaVaciaCuandoElPropietarioNoTieneMascotas() {
-        when(mascotaRepository.findByPropietarioId(3L))
-                .thenReturn(List.of());
+        when(mascotaRepository.findByPropietarioId(3L)).thenReturn(List.of());
 
-        List<Mascota> resultado =
-                mascotaService.listarMascotasPorPropietario(3L);
+        List<Mascota> resultado = mascotaService.listarMascotasPorPropietario(3L);
 
         assertTrue(resultado.isEmpty());
         verify(mascotaRepository).findByPropietarioId(3L);
@@ -254,5 +236,4 @@ class MascotaServiceImplTest {
         verify(mascotaRepository).deleteById(2L);
         verifyNoInteractions(usuarioRepository);
     }
-
 }

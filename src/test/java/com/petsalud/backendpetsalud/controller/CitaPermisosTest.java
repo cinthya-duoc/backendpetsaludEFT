@@ -1,35 +1,35 @@
 package com.petsalud.backendpetsalud.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import com.petsalud.backendpetsalud.entity.Cita;
 import com.petsalud.backendpetsalud.hateoas.CitaModelAssembler;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.AfterEach;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import com.petsalud.backendpetsalud.security.Propiedad;
 import com.petsalud.backendpetsalud.service.CitaService;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-import com.petsalud.backendpetsalud.entity.Cita;
-import org.springframework.http.HttpStatus;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.verifyNoInteractions;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * Activa la seguridad por método del controlador con usuarios simulados.
- * El servicio y la consulta de propiedad se reemplazan por mocks.
+ * Activa la seguridad por método del controlador con usuarios simulados. El servicio y la consulta
+ * de propiedad se reemplazan por mocks.
  */
 @SpringJUnitConfig(CitaPermisosTest.Config.class)
 class CitaPermisosTest {
@@ -37,14 +37,11 @@ class CitaPermisosTest {
     @Configuration
     @EnableMethodSecurity
     @Import({CitaController.class, CitaModelAssembler.class})
-    static class Config {
-    }
+    static class Config {}
 
-    @Autowired
-    private CitaController controlador;
+    @Autowired private CitaController controlador;
 
-    @MockBean
-    private CitaService citaService;
+    @MockBean private CitaService citaService;
 
     @MockBean(name = "propiedad")
     private Propiedad propiedad;
@@ -65,7 +62,8 @@ class CitaPermisosTest {
     @WithMockUser(authorities = "CLIENTE")
     void clienteNoPuedeCambiarElEstadoDeUnaCita() {
         // El cliente debe ser rechazado antes de ejecutar el servicio.
-        assertThrows(AccessDeniedException.class,
+        assertThrows(
+                AccessDeniedException.class,
                 () -> controlador.actualizarEstadoCita(1L, "Completada"));
 
         verifyNoInteractions(citaService);
@@ -75,13 +73,9 @@ class CitaPermisosTest {
     @WithMockUser(authorities = "VETERINARIO")
     void empleadoPuedeCambiarElEstadoDeUnaCita() {
         // Preparar la cita que devuelve el servicio simulado.
-        Cita cita = Cita.builder()
-                .id(1L)
-                .estado("Completada")
-                .build();
+        Cita cita = Cita.builder().id(1L).estado("Completada").build();
 
-        when(citaService.actualizarEstadoCita(1L, "Completada"))
-                .thenReturn(cita);
+        when(citaService.actualizarEstadoCita(1L, "Completada")).thenReturn(cita);
 
         var respuesta = controlador.actualizarEstadoCita(1L, "Completada");
 
@@ -95,13 +89,9 @@ class CitaPermisosTest {
     @Test
     @WithMockUser(authorities = "ADMIN")
     void gerentePuedeCambiarElEstadoDeUnaCita() {
-        Cita cita = Cita.builder()
-                .id(1L)
-                .estado("Cancelada")
-                .build();
+        Cita cita = Cita.builder().id(1L).estado("Cancelada").build();
 
-        when(citaService.actualizarEstadoCita(1L, "Cancelada"))
-                .thenReturn(cita);
+        when(citaService.actualizarEstadoCita(1L, "Cancelada")).thenReturn(cita);
 
         var respuesta = controlador.actualizarEstadoCita(1L, "Cancelada");
 
@@ -115,8 +105,7 @@ class CitaPermisosTest {
     @Test
     @WithMockUser(authorities = "CLIENTE")
     void clienteNoPuedeConsultarElListadoPorVeterinario() {
-        assertThrows(AccessDeniedException.class,
-                () -> controlador.listarCitasPorVeterinario(4L));
+        assertThrows(AccessDeniedException.class, () -> controlador.listarCitasPorVeterinario(4L));
         verifyNoInteractions(citaService);
     }
 
@@ -124,7 +113,8 @@ class CitaPermisosTest {
     @WithMockUser(authorities = "CLIENTE")
     void clienteNoPuedeConsultarElListadoEntreFechas() {
         var inicio = java.time.LocalDateTime.of(2027, 2, 11, 0, 0);
-        assertThrows(AccessDeniedException.class,
+        assertThrows(
+                AccessDeniedException.class,
                 () -> controlador.listarCitasEntreFechas(inicio, inicio.plusDays(1)));
         verifyNoInteractions(citaService);
     }

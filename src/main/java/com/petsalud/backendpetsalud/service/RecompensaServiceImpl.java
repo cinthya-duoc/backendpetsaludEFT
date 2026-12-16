@@ -4,6 +4,7 @@ import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.RecompensaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,16 +15,16 @@ import java.util.Optional;
 @Service
 public class RecompensaServiceImpl implements RecompensaService {
 
-    @Autowired
-    private RecompensaRepository recompensaRepository;
+    @Autowired private RecompensaRepository recompensaRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    @Autowired private UsuarioRepository usuarioRepository;
 
     @Override
     public Recompensa agregarRecompensa(Long usuarioId, Recompensa recompensa) {
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+        Usuario usuario =
+                usuarioRepository
+                        .findById(usuarioId)
+                        .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
 
         recompensa.setUsuario(usuario);
         recompensa.setFecha(LocalDateTime.now());
@@ -44,12 +45,25 @@ public class RecompensaServiceImpl implements RecompensaService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public void eliminarRecompensa(Long id) {
-        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
-        if (!recompensaRepository.existsById(id)) {
-            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("El identificador debe ser positivo");
+        }
+        Recompensa recompensa =
+                recompensaRepository
+                        .buscarParaCanje(id)
+                        .orElseThrow(
+                                () ->
+                                        new com.petsalud.backendpetsalud.exception
+                                                .RecursoNoEncontradoException(
+                                                "Recurso no encontrado"));
+        // Conserva la evidencia de asignación incluso cuando se agota el saldo.
+        if (recompensa.getVenta() != null || recompensa.getServicioRealizado() != null) {
+            throw new IllegalArgumentException(
+                    "Las recompensas automáticas se conservan; sus puntos pueden canjearse");
         }
         recompensaRepository.deleteById(id);
     }
+
     @Override
     @org.springframework.transaction.annotation.Transactional
     public Recompensa canjearPuntos(Long id, Integer puntos) {
@@ -57,8 +71,14 @@ public class RecompensaServiceImpl implements RecompensaService {
         if (puntos == null || puntos < 1 || puntos > 10000) {
             throw new IllegalArgumentException("El canje requiere entre 1 y 10000 puntos");
         }
-        Recompensa recompensa = recompensaRepository.buscarParaCanje(id)
-                .orElseThrow(() -> new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado"));
+        Recompensa recompensa =
+                recompensaRepository
+                        .buscarParaCanje(id)
+                        .orElseThrow(
+                                () ->
+                                        new com.petsalud.backendpetsalud.exception
+                                                .RecursoNoEncontradoException(
+                                                "Recurso no encontrado"));
         if (recompensa.getPuntos() == null || recompensa.getPuntos() < puntos) {
             throw new IllegalArgumentException("Saldo de puntos insuficiente");
         }
