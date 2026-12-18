@@ -392,7 +392,7 @@ public class RecompensaController {
 """)))
     })
     @PreAuthorize("hasAuthority('ADMIN') or @propiedad.esDuenoDeRecompensa(#id, authentication)")
-    @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    @GetMapping(value = "/{id}", produces = {MediaTypes.HAL_JSON_VALUE, "application/prs.hal-forms+json"})
     public ResponseEntity<EntityModel<Recompensa>> obtenerRecompensaPorId(
             @Parameter(description = "ID de la recompensa", example = "1", required = true)
                     @PathVariable

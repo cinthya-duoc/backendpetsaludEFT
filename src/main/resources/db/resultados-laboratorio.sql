@@ -1,7 +1,7 @@
 -- Migracion EFT: resultados de laboratorio del historial medico.
 -- Ejecutar una sola vez, con la aplicacion detenida.
 
-USE letrasypapeles_db;
+-- Antes de ejecutar: selecciona explícitamente la base de destino con USE.
 
 CREATE TABLE resultados_laboratorio (
     id BIGINT NOT NULL AUTO_INCREMENT,

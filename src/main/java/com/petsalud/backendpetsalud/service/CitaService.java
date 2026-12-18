@@ -13,7 +13,7 @@ public interface CitaService {
 
     Cita actualizarEstadoCita(Long id, String nuevoEstado);
 
-    void cancelarCita(Long id);
+    void eliminarCita(Long id);
 
     List<Cita> listarCitasPorMascota(Long mascotaId);
 

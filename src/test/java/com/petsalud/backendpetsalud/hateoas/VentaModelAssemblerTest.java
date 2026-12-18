@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Verifica enlaces dinámicos sin alterar datos comerciales ni consultar repositorios. */
 class VentaModelAssemblerTest {
-    private final VentaModelAssembler assembler = new VentaModelAssembler();
+    private final VentaModelAssembler assembler = new VentaModelAssembler(new com.petsalud.backendpetsalud.security.IdentidadActual());
 
     @BeforeEach
     void prepararPeticion() {

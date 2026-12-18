@@ -44,7 +44,7 @@ class VentaPermisosTest {
     // Carga la seguridad por método y el controlador sin iniciar la aplicación completa.
     @Configuration
     @EnableMethodSecurity
-    @Import({VentaController.class, VentaModelAssembler.class})
+    @Import({VentaController.class, VentaModelAssembler.class, com.petsalud.backendpetsalud.security.IdentidadActual.class})
     static class Config {}
 
     @Autowired private VentaController controlador;

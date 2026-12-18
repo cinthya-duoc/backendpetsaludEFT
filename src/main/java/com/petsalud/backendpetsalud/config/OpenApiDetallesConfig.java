@@ -16,6 +16,11 @@ import java.util.Map;
 /** Completa la lectura del contrato sin cambiar las respuestas HTTP de la aplicación. */
 @Configuration
 public class OpenApiDetallesConfig {
+    // Valores ilustrativos configurables para otros entornos; no cambian enlaces reales.
+    @org.springframework.beans.factory.annotation.Value("${app.openapi.ejemplo-base-url:http://localhost:8080}")
+    private String baseEjemplo;
+    @org.springframework.beans.factory.annotation.Value("${app.openapi.ejemplo-fecha:2026-12-15}")
+    private String fechaEjemplo;
 
     @Bean
     @Order(100)
@@ -137,6 +142,28 @@ public class OpenApiDetallesConfig {
                                                         }));
     }
 
+    /** Documenta el formato que permite descubrir el método y los datos del canje. */
+    @Bean
+    @Order(200)
+    public OpenApiCustomizer respuestaHalFormsCanje() {
+        return api -> {
+            var ruta = api.getPaths().get("/api/recompensas/{id}");
+            if (ruta == null || ruta.getGet() == null) return;
+            var respuesta = ruta.getGet().getResponses().get("200");
+            if (respuesta == null || respuesta.getContent() == null) return;
+            var media = new io.swagger.v3.oas.models.media.MediaType();
+            media.setSchema(new io.swagger.v3.oas.models.media.ObjectSchema()
+                    .description("Recurso con _links y _templates. Con saldo positivo, canjearPuntos indica POST, destino y campo puntos."));
+            media.setExample(java.util.Map.of(
+                    "id", 1, "puntos", 100,
+                    "_links", java.util.Map.of("self", java.util.Map.of("href", baseEjemplo + "/api/recompensas/1")),
+                    "_templates", java.util.Map.of("canjearPuntos", java.util.Map.of(
+                            "method", "POST", "target", baseEjemplo + "/api/recompensas/1/canjes",
+                            "properties", java.util.List.of(java.util.Map.of("name", "puntos", "required", true, "min", 1, "max", 10000))))));
+            respuesta.getContent().addMediaType("application/prs.hal-forms+json", media);
+        };
+    }
+
     private String describirParametro(String ruta, String nombre) {
         if (!"id".equals(nombre))
             return "Identificador " + nombre + " utilizado para seleccionar el recurso";
@@ -160,7 +187,7 @@ public class OpenApiDetallesConfig {
                         .replace("{expedienteId}", "2")
                         .replaceAll("\\{[^}]+}", "1");
         return concreta.startsWith("/api/reportes/")
-                ? concreta + "?desde=2026-12-01&hasta=2026-12-31"
+                ? concreta + "?desde=" + fechaEjemplo + "&hasta=" + fechaEjemplo
                 : concreta;
     }
 
@@ -196,7 +223,7 @@ public class OpenApiDetallesConfig {
                                                 + mapa.get("fecha");
                 mapa.put(
                         "_links",
-                        Map.of(relacion, Map.of("href", "http://localhost:8080" + enlace)));
+                        Map.of(relacion, Map.of("href", baseEjemplo + enlace)));
             }
             return muestra;
         }
@@ -232,7 +259,7 @@ public class OpenApiDetallesConfig {
                                                         "self",
                                                         Map.of(
                                                                 "href",
-                                                                "http://localhost:8080" + destino))
+                                                                baseEjemplo + destino))
                                                 : ejemplo(propiedad, api, destino, profundidad + 1);
                                 if ("token".equals(campo)) muestra = "JWT_ILUSTRATIVO_NO_VALIDO";
                                 if ("email".equals(campo)) muestra = "cliente@example.test";
@@ -251,10 +278,10 @@ public class OpenApiDetallesConfig {
         if ("integer".equals(esquema.getType()))
             return esquema.getMinimum() == null ? 1 : esquema.getMinimum();
         if ("number".equals(esquema.getType())) return new java.math.BigDecimal("1000.00");
-        if ("date".equals(esquema.getFormat())) return "2026-12-15";
-        if ("date-time".equals(esquema.getFormat())) return "2026-12-15T10:00:00";
+        if ("date".equals(esquema.getFormat())) return fechaEjemplo;
+        if ("date-time".equals(esquema.getFormat())) return fechaEjemplo + "T10:00:00";
         if ("email".equals(esquema.getFormat())) return "cliente@example.test";
-        if ("uri".equals(esquema.getFormat())) return "http://localhost:8080" + ruta;
+        if ("uri".equals(esquema.getFormat())) return baseEjemplo + ruta;
         if (esquema.getAdditionalProperties() != null || "object".equals(esquema.getType()))
             return Map.of();
         return "Ejemplo";

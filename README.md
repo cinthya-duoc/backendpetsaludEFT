@@ -55,12 +55,7 @@ git clone --branch examen-final https://github.com/cinthya-duoc/backendpetsaludS
 cd backendpetsaludEFT
 ```
 
-En el equipo de desarrollo:
-
-```bash
-cd /Users/lil/Instituto/backendpetsaludEFT
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
-```
+Desde la carpeta del proyecto, verifica que Java 17 y Maven estén disponibles con `java -version` y `mvn -version`. En macOS puedes seleccionar Java 17 con `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"`; en otros sistemas configura `JAVA_HOME` según tu instalación.
 
 Copia `.env.example` a `.env` si aún no existe. Completa localmente:
 
@@ -72,7 +67,7 @@ JWT_SECRET=REEMPLAZAR_POR_UN_SECRETO_BASE64
 
 Genera un secreto JWT con `openssl rand -base64 32`. Spring importa `.env` automáticamente; no hace falta ejecutar `source .env`. No publiques secretos ni JWT.
 
-La base utilizada en este proyecto es **`letrasypapeles_db`**. El valor predeterminado de `application.properties` es `petsalud_db`; por eso se configura explícitamente la URL en la terminal.
+El equipo utiliza **`letrasypapeles_db`** (puedes elegir otro nombre y ajustar la URL). El valor predeterminado de `application.properties` es `petsalud_db`; por eso se configura explícitamente la URL en la terminal.
 
 ### Base existente del equipo
 
@@ -111,9 +106,10 @@ SOURCE src/main/resources/db/jwt-revocations.sql;
 SOURCE src/main/resources/db/login-attempts.sql;
 ```
 
-Para crear las entidades en una **base nueva y vacía**, inicia una vez con las tareas desactivadas:
+Para crear las entidades en una **base nueva y vacía**, configura la URL de la base que acabas de crear e inicia una vez con las tareas desactivadas:
 
 ```bash
+export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/letrasypapeles_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
 APP_REPOSICION_AUTOMATICA_HABILITADA=false \
 APP_RECORDATORIOS_VACUNACION_HABILITADOS=false \
 APP_RECORDATORIOS_SEGUIMIENTOS_HABILITADOS=false \
@@ -125,7 +121,7 @@ Después detén y utiliza el arranque habitual con `none`. La creación automát
 
 ### Migraciones incrementales de la EFT
 
-Los siguientes scripts se aplicaron a la **base anterior existente**, con la aplicación detenida:
+Los siguientes scripts se aplicaron a la **base anterior existente**, con la aplicación detenida. Antes de ejecutar cualquiera, selecciona explícitamente la base de destino en MySQL con `USE nombre_de_tu_base;`; los scripts no seleccionan una base por sí mismos:
 
 1. `ventas-por-sucursal.sql`
 2. `recompensas-por-venta.sql`
@@ -247,6 +243,14 @@ curl --fail --silent --show-error http://localhost:8080/v3/api-docs -o openapi.j
 
 Importa el archivo en Postman y utiliza tokens propios de tu entorno. No guardes tokens en archivos versionados. Las colecciones de semanas anteriores son antecedentes y pueden tener contratos desactualizados.
 
+### Ejemplos y formato de canje
+
+Los ejemplos fijos de los controladores son ilustrativos. Para publicarlos con otra dirección y desplazar las fechas de los escenarios, configura `APP_OPENAPI_EJEMPLO_BASE_URL` (por ejemplo `https://api.ejemplo.cl`) y `APP_OPENAPI_EJEMPLO_FECHA` (formato `AAAA-MM-DD`). Esto modifica la documentación generada, no los datos almacenados ni los enlaces reales. `APP_OPENAPI_EJEMPLO_INSTANTE` configura la fecha y hora ilustrativa de los ejemplos de error.
+
+El patrón de nombres se publica como rangos UTF-16 compatibles con ECMAScript, generados a partir de las letras Unicode reconocidas por el JDK. El servidor sigue validando con `@Pattern`; la versión Unicode publicada depende del JDK utilizado al generar el contrato.
+
+Para descubrir el método y el cuerpo del canje, consulta `GET /api/recompensas/{id}` con `Accept: application/prs.hal-forms+json`. Con saldo positivo, `_templates` describe `canjearPuntos`, su destino POST y el campo `puntos`. `application/hal+json` sigue disponible y los permisos se verifican en cada operación.
+
 ## Claim de rol y contrato OpenAPI
 
 El JWT incluye `rol` (`CLIENTE`, `VETERINARIO` o `ADMIN`), obtenido de la cuenta
@@ -298,13 +302,14 @@ El check del 80 % que conserva el pom corresponde al alcance histórico de ocho 
 
 | Verificación | Resultado |
 |---|---|
-| Suite habitual | 1157 pruebas; 0 fallos, 0 errores y 0 omitidas |
+| Suite habitual | 1171 pruebas; 0 fallos, 0 errores y 0 omitidas |
 | Integración MySQL de ventas | 3 pruebas aprobadas, ejecución separada |
 | Integración MySQL de atenciones | 2 pruebas aprobadas, ejecución separada |
 | Integración MySQL de citas concurrentes | 2 pruebas aprobadas, ejecución separada |
 | Integración MySQL de intentos de acceso | 5 pruebas aprobadas, ejecución separada |
+| Instalación con MySQL aislado | 1 prueba aprobada, ejecución separada |
 | Todos los controladores y servicios | 96,79 % de líneas; 91,16 % de ramas |
-| Alcance global | 93,34 % de líneas; 80,47 % de ramas |
+| Alcance global | 93,41 % de líneas; 80,29 % de ramas |
 
 La revisión final retiró la creación antigua de ventas con stock general y sus 19 casos unitarios. La venta vigente utiliza inventario por sucursal, detalles y puntos. La validación de períodos de los reportes se comparte en `PeriodoReporte`. El código Java y el pom tienen formato uniforme; `.editorconfig` fija las reglas de edición.
 
@@ -342,10 +347,13 @@ env -u SPRING_DATASOURCE_URL -u SPRING_JPA_HIBERNATE_DDL_AUTO \
 env -u SPRING_DATASOURCE_URL -u SPRING_JPA_HIBERNATE_DDL_AUTO \
     mvn -Dtest=LoginIntentosMysqlIT test
 
+env -u SPRING_DATASOURCE_URL -u SPRING_JPA_HIBERNATE_DDL_AUTO \
+    mvn -Dtest=InstalacionMysqlIT test
+
 unset MYSQL_IT_PASSWORD
 ```
 
-Ejecuta las cuatro clases por separado:
+Ejecuta las cinco clases por separado:
 
 - VentaSucursalMysqlIT: confirma la venta y comprueba rollback ante
   fallos al guardar la venta o sus puntos.
@@ -357,6 +365,7 @@ Ejecuta las cuatro clases por separado:
 - LoginIntentosMysqlIT: comprueba el conteo persistente hasta cinco fallos,
   el rechazo 429 posterior incluso con contraseña correcta, el vencimiento
   del bloqueo, la limpieza del contador y su alcance por cuenta e IP.
+- InstalacionMysqlIT: recrea las tablas de seguridad en la base aislada y comprueba que los scripts y las entidades permitan iniciar el contexto.
 
 Las pruebas de citas utilizan transacciones e hilos separados con
 solapamiento controlado. No constituyen una prueba de carga ni demuestran

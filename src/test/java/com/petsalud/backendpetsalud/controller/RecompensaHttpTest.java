@@ -28,6 +28,7 @@ import java.util.*;
 @WebMvcTest(RecompensaController.class)
 @Import({
     RecompensaModelAssembler.class,
+    com.petsalud.backendpetsalud.config.HalFormsConfig.class,
     SecurityConfig.class,
     JwtAuthFilter.class,
     JwtAuthenticationEntryPoint.class,
@@ -50,6 +51,19 @@ class RecompensaHttpTest {
                 .puntos(100)
                 .usuario(Usuario.builder().id(3L).build())
                 .build();
+    }
+
+    @Test
+    @WithMockUser(authorities = "ADMIN")
+    void recompensaConSaldoExponeFormularioDeCanje() throws Exception {
+        when(servicio.obtenerRecompensaPorId(18L)).thenReturn(Optional.of(recompensa()));
+        mvc.perform(get("/api/recompensas/18").accept("application/prs.hal-forms+json"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/prs.hal-forms+json"))
+                .andExpect(jsonPath("$._templates.canjearPuntos.method").value("POST"))
+                .andExpect(jsonPath("$._templates.canjearPuntos.properties[?(@.name == 'puntos')]").isNotEmpty())
+                .andExpect(jsonPath("$._templates.canjearPuntos.properties[0].readOnly").doesNotExist())
+                .andExpect(jsonPath("$._templates.canjearPuntos.target").value("http://localhost/api/recompensas/18/canjes"));
     }
 
     @Test

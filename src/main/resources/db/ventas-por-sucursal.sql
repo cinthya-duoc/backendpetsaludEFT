@@ -2,7 +2,7 @@
 -- Ejecutar una sola vez, con la aplicacion detenida.
 -- Las ventas historicas se conservan sin asignarles una sucursal.
 
-USE letrasypapeles_db;
+-- Antes de ejecutar: selecciona explícitamente la base de destino con USE.
 
 -- La columna admite NULL para conservar las ventas anteriores.
 ALTER TABLE ventas

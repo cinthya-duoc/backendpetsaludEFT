@@ -10,8 +10,7 @@ import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.RepresentationModelAssembler;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.petsalud.backendpetsalud.security.IdentidadActual;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,19 +21,17 @@ import org.springframework.stereotype.Component;
 public class ExpedienteMedicoModelAssembler
         implements RepresentationModelAssembler<ExpedienteMedico, EntityModel<ExpedienteMedico>> {
 
+    private final IdentidadActual identidad;
+
+    public ExpedienteMedicoModelAssembler(IdentidadActual identidad) {
+        this.identidad = identidad;
+    }
+
     @Override
     public EntityModel<ExpedienteMedico> toModel(ExpedienteMedico expediente) {
         EntityModel<ExpedienteMedico> modelo = EntityModel.of(expediente);
-        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
-
-        // CLIENTE consulta el historial de su mascota, pero no el expediente por ID.
-        boolean esPersonal =
-                autenticacion != null
-                        && autenticacion.getAuthorities().stream()
-                                .anyMatch(
-                                        permiso ->
-                                                permiso.getAuthority().equals("VETERINARIO")
-                                                        || permiso.getAuthority().equals("ADMIN"));
+        // El cliente consulta el historial, pero no el expediente individual.
+        boolean esPersonal = identidad.tieneAlguno("VETERINARIO", "ADMIN");
 
         if (esPersonal && expediente.getId() != null) {
             modelo.add(

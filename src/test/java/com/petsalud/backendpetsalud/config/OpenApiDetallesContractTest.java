@@ -34,6 +34,16 @@ class OpenApiDetallesContractTest {
     }
 
     @Test
+    void documentaElFormularioHalFormsDelCanje() throws Exception {
+        var respuesta = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/v3/api-docs"))
+                .andReturn().getResponse().getContentAsString();
+        var doc = new com.fasterxml.jackson.databind.ObjectMapper().readTree(respuesta);
+        var formato = doc.at("/paths/~1api~1recompensas~1{id}/get/responses/200/content/application~1prs.hal-forms+json");
+        org.junit.jupiter.api.Assertions.assertFalse(formato.isMissingNode());
+        org.junit.jupiter.api.Assertions.assertEquals("POST", formato.at("/example/_templates/canjearPuntos/method").asText());
+    }
+
+    @Test
     void todosLosParametrosYRespuestasExitosasTienenDetalles() throws Exception {
         JsonNode doc = documento();
         doc.path("paths")

@@ -23,6 +23,9 @@ public class MascotaModelAssembler
     @Override
     public EntityModel<Mascota> toModel(Mascota mascota) {
 
+        // Un recurso sin ID aún no tiene rutas individuales navegables.
+        if (mascota.getId() == null) return EntityModel.of(mascota);
+
         // self identifica la dirección de consulta de esta mascota.
         return EntityModel.of(
                 mascota,

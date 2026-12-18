@@ -54,7 +54,7 @@ import java.util.stream.Stream;
  */
 @WebMvcTest(ExpedienteMedicoController.class)
 @Import({
-    ExpedienteMedicoModelAssembler.class,
+    ExpedienteMedicoModelAssembler.class, com.petsalud.backendpetsalud.security.IdentidadActual.class,
     SecurityConfig.class,
     JwtAuthFilter.class,
     JwtAuthenticationEntryPoint.class,

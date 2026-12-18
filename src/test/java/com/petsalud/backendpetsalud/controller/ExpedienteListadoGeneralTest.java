@@ -28,7 +28,7 @@ import java.util.List;
 class ExpedienteListadoGeneralTest {
     @Configuration
     @EnableMethodSecurity
-    @Import({ExpedienteMedicoController.class, ExpedienteMedicoModelAssembler.class})
+    @Import({ExpedienteMedicoController.class, ExpedienteMedicoModelAssembler.class, com.petsalud.backendpetsalud.security.IdentidadActual.class})
     static class Config {}
 
     @Autowired ExpedienteMedicoController controlador;

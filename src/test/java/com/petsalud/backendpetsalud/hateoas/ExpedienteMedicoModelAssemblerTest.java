@@ -15,7 +15,7 @@ import java.util.List;
 
 /** Verifica enlaces dinámicos y su adaptación al rol sin consultar una base de datos. */
 class ExpedienteMedicoModelAssemblerTest {
-    private final ExpedienteMedicoModelAssembler assembler = new ExpedienteMedicoModelAssembler();
+    private final ExpedienteMedicoModelAssembler assembler = new ExpedienteMedicoModelAssembler(new com.petsalud.backendpetsalud.security.IdentidadActual());
 
     @BeforeEach
     void prepararPeticion() {

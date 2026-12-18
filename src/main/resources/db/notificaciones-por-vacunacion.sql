@@ -1,5 +1,5 @@
 -- Relacion opcional entre notificacion y vacunacion.
-USE letrasypapeles_db;
+-- Antes de ejecutar: selecciona explícitamente la base de destino con USE.
 
 ALTER TABLE notificaciones
     ADD COLUMN vacunacion_id BIGINT NULL,

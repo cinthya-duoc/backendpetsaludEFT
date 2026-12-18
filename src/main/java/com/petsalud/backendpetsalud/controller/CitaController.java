@@ -282,8 +282,8 @@ public class CitaController {
         @ApiResponse(
                 responseCode = "404",
                 description = "Cita no encontrada para el personal autorizado",
-                // El controlador devuelve 404 sin cuerpo.
-                content = @Content),
+                content = @Content(mediaType = "application/json",
+                        schema = @Schema(implementation = ErrorResponse.class))),
         @ApiResponse(
                 responseCode = "500",
                 description = "Error interno inesperado",
@@ -311,10 +311,9 @@ public class CitaController {
                 // Añadimos los enlaces de consulta de la cita y su mascota.
                 .map(citaModelAssembler::toModel)
 
-                // Conservamos la respuesta 404 sin cuerpo para el personal
-                // autorizado cuando la cita no existe.
+                // El manejador global produce un 404 JSON uniforme para personal autorizado.
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Cita no encontrada"));
     }
 
     @Operation(
@@ -491,7 +490,7 @@ public class CitaController {
     })
     @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> cancelarCita(
+    public ResponseEntity<Void> eliminarCita(
             @Parameter(
                             description = "Identificador de la cita que se eliminará",
                             example = "10",
@@ -500,7 +499,7 @@ public class CitaController {
                     Long id) {
 
         // Se conserva la eliminación física implementada por el servicio.
-        citaService.cancelarCita(id);
+        citaService.eliminarCita(id);
         return ResponseEntity.noContent().build();
     }
 

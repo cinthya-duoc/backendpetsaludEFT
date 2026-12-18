@@ -24,7 +24,7 @@ class EliminacionRecursoTest {
                         CitaServiceImpl.class,
                         CitaRepository.class,
                         "citaRepository",
-                        "cancelarCita"),
+                        "eliminarCita"),
                 new Caso(
                         MascotaServiceImpl.class,
                         MascotaRepository.class,

@@ -76,4 +76,11 @@ class MascotaModelAssemblerTest {
                 "https://api.petsalud.test/api/expedientes/mascota/25",
                 modelo.getRequiredLink("expedientes").getHref());
     }
+    @Test
+    void mascotaSinIdentificadorNoPublicaRutasIncompletas() {
+        Mascota mascota = new Mascota();
+        var modelo = assembler.toModel(mascota);
+        assertSame(mascota, modelo.getContent());
+        assertTrue(modelo.getLinks().isEmpty());
+    }
 }

@@ -32,7 +32,7 @@ class ExpedienteMedicoPermisosTest {
 
     @Configuration
     @EnableMethodSecurity
-    @Import({ExpedienteMedicoController.class, ExpedienteMedicoModelAssembler.class})
+    @Import({ExpedienteMedicoController.class, ExpedienteMedicoModelAssembler.class, com.petsalud.backendpetsalud.security.IdentidadActual.class})
     static class Config {}
 
     // Spring entrega el controlador con seguridad por método activada.

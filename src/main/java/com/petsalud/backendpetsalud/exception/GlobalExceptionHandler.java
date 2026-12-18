@@ -176,7 +176,9 @@ public class GlobalExceptionHandler {
     /** Arma la respuesta con el formato común ErrorResponse. */
     private ResponseEntity<ErrorResponse> respuesta(
             HttpStatus status, String mensaje, HttpServletRequest req) {
+        // Los errores usan JSON convencional incluso cuando el recurso solicitado usa HAL.
         return ResponseEntity.status(status)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .body(ErrorResponse.of(status, mensaje, req.getRequestURI()));
     }
 }

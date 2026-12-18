@@ -22,7 +22,7 @@ class VentaSucursalEnlacesTest {
 
     @BeforeEach
     void prepararPeticion() {
-        assembler = new VentaModelAssembler();
+        assembler = new VentaModelAssembler(new com.petsalud.backendpetsalud.security.IdentidadActual());
 
         /*
          * El ensamblador necesita una petición para construir

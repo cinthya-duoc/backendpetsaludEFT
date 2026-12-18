@@ -449,7 +449,7 @@ class CitaServiceImplTest {
     void delegaLaEliminacionDeLaCitaAlRepositorio() {
         when(citaRepository.existsById(10L)).thenReturn(true);
 
-        citaService.cancelarCita(10L);
+        citaService.eliminarCita(10L);
 
         // Este método elimina; el cambio a Cancelada usa actualizarEstadoCita.
         verify(citaRepository).deleteById(10L);
@@ -462,7 +462,7 @@ class CitaServiceImplTest {
 
         assertThrows(
                 com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException.class,
-                () -> citaService.cancelarCita(99L));
+                () -> citaService.eliminarCita(99L));
 
         verify(citaRepository, never()).deleteById(any());
     }

@@ -37,7 +37,7 @@ import java.util.Optional;
 
 @WebMvcTest({ExpedienteMedicoController.class, VentaController.class})
 @Import({
-    VentaModelAssembler.class,
+    VentaModelAssembler.class, com.petsalud.backendpetsalud.security.IdentidadActual.class,
     ExpedienteMedicoModelAssembler.class,
     SecurityConfig.class,
     JwtAuthFilter.class,

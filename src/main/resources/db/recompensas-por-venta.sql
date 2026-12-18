@@ -1,7 +1,7 @@
 -- Migracion EFT: relacion entre recompensa y venta.
 -- Ejecutar una sola vez, con la aplicacion detenida.
 
-USE letrasypapeles_db;
+-- Antes de ejecutar: selecciona explícitamente la base de destino con USE.
 
 -- NULL permite conservar recompensas historicas y manuales.
 ALTER TABLE recompensas

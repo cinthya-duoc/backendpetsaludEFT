@@ -19,6 +19,9 @@ public class OpenApiConfig {
     @org.springframework.beans.factory.annotation.Autowired
     private org.springframework.context.ApplicationContext contexto;
 
+    @org.springframework.beans.factory.annotation.Value("${app.openapi.ejemplo-instante:2026-12-10T18:00:00Z}")
+    private String instanteEjemplo;
+
     @Bean
     public OpenAPI petsaludOpenApi() {
         return new OpenAPI()
@@ -168,164 +171,7 @@ public class OpenApiConfig {
                                                                                 mensajes =
                                                                                         new LinkedHashMap<>();
                                                                         if (codigo.equals("400")) {
-                                                                            mensajes.put(
-                                                                                    "Solicitud"
-                                                                                        + " inválida",
-                                                                                    "Solicitud mal"
-                                                                                        + " formada");
-                                                                            if (metodo
-                                                                                            == io
-                                                                                                    .swagger
-                                                                                                    .v3
-                                                                                                    .oas
-                                                                                                    .models
-                                                                                                    .PathItem
-                                                                                                    .HttpMethod
-                                                                                                    .POST
-                                                                                    && ruta.equals(
-                                                                                            "/api/citas")) {
-                                                                                mensajes.put(
-                                                                                        "Fecha"
-                                                                                            + " pasada",
-                                                                                        "La fecha"
-                                                                                            + " de la"
-                                                                                            + " cita"
-                                                                                            + " es obligatoria"
-                                                                                            + " y no"
-                                                                                            + " puede"
-                                                                                            + " estar"
-                                                                                            + " en el"
-                                                                                            + " pasado");
-                                                                                mensajes.put(
-                                                                                        "Rol inválido",
-                                                                                        "El usuario"
-                                                                                            + " asignado"
-                                                                                            + " debe"
-                                                                                            + " tener"
-                                                                                            + " rol VETERINARIO");
-                                                                                mensajes.put(
-                                                                                        "Horario"
-                                                                                            + " ocupado",
-                                                                                        "El veterinario"
-                                                                                            + " ya tiene"
-                                                                                            + " una cita"
-                                                                                            + " en ese"
-                                                                                            + " horario");
-                                                                            } else if (ruta
-                                                                                    .endsWith(
-                                                                                            "/canjes")) {
-                                                                                mensajes.put(
-                                                                                        "Saldo"
-                                                                                            + " insuficiente",
-                                                                                        "Saldo de"
-                                                                                            + " puntos"
-                                                                                            + " insuficiente");
-                                                                                mensajes.put(
-                                                                                        "Cantidad"
-                                                                                            + " inválida",
-                                                                                        "El canje"
-                                                                                            + " requiere"
-                                                                                            + " entre"
-                                                                                            + " 1 y 10000"
-                                                                                            + " puntos");
-                                                                            } else if (ruta
-                                                                                    .endsWith(
-                                                                                            "/estado")) {
-                                                                                mensajes.put(
-                                                                                        "Estado"
-                                                                                            + " inválido",
-                                                                                        "Estado de"
-                                                                                            + " cita"
-                                                                                            + " no permitido");
-                                                                            } else if (metodo
-                                                                                            == io
-                                                                                                    .swagger
-                                                                                                    .v3
-                                                                                                    .oas
-                                                                                                    .models
-                                                                                                    .PathItem
-                                                                                                    .HttpMethod
-                                                                                                    .POST
-                                                                                    && ruta.equals(
-                                                                                            "/api/ventas")) {
-                                                                                mensajes.put(
-                                                                                        "Stock"
-                                                                                            + " insuficiente",
-                                                                                        "Stock"
-                                                                                            + " insuficiente"
-                                                                                            + " para"
-                                                                                            + " el producto"
-                                                                                            + " 1");
-                                                                            } else if (metodo
-                                                                                            == io
-                                                                                                    .swagger
-                                                                                                    .v3
-                                                                                                    .oas
-                                                                                                    .models
-                                                                                                    .PathItem
-                                                                                                    .HttpMethod
-                                                                                                    .POST
-                                                                                    && ruta
-                                                                                            .startsWith(
-                                                                                                    "/api/mascotas")) {
-                                                                                mensajes.put(
-                                                                                        "Propietario"
-                                                                                            + " inexistente",
-                                                                                        "Propietario"
-                                                                                            + " no encontrado");
-                                                                            } else if (metodo
-                                                                                            == io
-                                                                                                    .swagger
-                                                                                                    .v3
-                                                                                                    .oas
-                                                                                                    .models
-                                                                                                    .PathItem
-                                                                                                    .HttpMethod
-                                                                                                    .POST
-                                                                                    && ruta.equals(
-                                                                                            "/api/expedientes")) {
-                                                                                mensajes.put(
-                                                                                        "Profesional"
-                                                                                            + " inválido",
-                                                                                        "El usuario"
-                                                                                            + " asignado"
-                                                                                            + " debe"
-                                                                                            + " tener"
-                                                                                            + " rol VETERINARIO");
-                                                                            } else if (metodo
-                                                                                            == io
-                                                                                                    .swagger
-                                                                                                    .v3
-                                                                                                    .oas
-                                                                                                    .models
-                                                                                                    .PathItem
-                                                                                                    .HttpMethod
-                                                                                                    .POST
-                                                                                    && ruta.equals(
-                                                                                            "/api/productos")) {
-                                                                                mensajes.put(
-                                                                                        "Nombre"
-                                                                                            + " repetido",
-                                                                                        "El producto"
-                                                                                            + " ya existe");
-                                                                            } else if (metodo
-                                                                                            == io
-                                                                                                    .swagger
-                                                                                                    .v3
-                                                                                                    .oas
-                                                                                                    .models
-                                                                                                    .PathItem
-                                                                                                    .HttpMethod
-                                                                                                    .POST
-                                                                                    && ruta
-                                                                                            .startsWith(
-                                                                                                    "/api/recompensas")) {
-                                                                                mensajes.put(
-                                                                                        "Titular"
-                                                                                            + " inexistente",
-                                                                                        "Usuario no"
-                                                                                            + " encontrado");
-                                                                            }
+                                                                            mensajes.putAll(EjemplosError.invalidos(metodo, ruta));
                                                                         } else {
                                                                             String mensaje =
                                                                                     switch (codigo) {
@@ -394,7 +240,7 @@ public class OpenApiConfig {
                                                                                                     new LinkedHashMap<>();
                                                                                     cuerpo.put(
                                                                                             "timestamp",
-                                                                                            "2026-12-10T18:00:00Z");
+                                                                                            instanteEjemplo);
                                                                                     cuerpo.put(
                                                                                             "status",
                                                                                             estado
@@ -550,7 +396,12 @@ public class OpenApiConfig {
     private void patronPortable(io.swagger.v3.oas.models.media.Schema esquema) {
         if (esquema == null) return;
         if (esquema.getPattern() != null && esquema.getPattern().contains("\\p{")) {
-            esquema.setPattern(null);
+            // Publica una expresión ECMAScript equivalente para el patrón de nombres de Java.
+            if (com.petsalud.backendpetsalud.validation.Patrones.NOMBRE.equals(esquema.getPattern())) {
+                esquema.setPattern(PatronUnicodePortable.NOMBRE);
+            } else {
+                throw new IllegalStateException("Patrón Unicode sin traducción portable: " + esquema.getPattern());
+            }
             esquema.setDescription(
                     (esquema.getDescription() == null ? "" : esquema.getDescription() + ". ")
                             + "El servidor admite letras Unicode separadas por espacio o guion,"

@@ -11,8 +11,7 @@ import com.petsalud.backendpetsalud.entity.Venta;
 
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.RepresentationModelAssembler;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.petsalud.backendpetsalud.security.IdentidadActual;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,6 +21,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class VentaModelAssembler
         implements RepresentationModelAssembler<Venta, EntityModel<Venta>> {
+
+    private final IdentidadActual identidad;
+
+    public VentaModelAssembler(IdentidadActual identidad) {
+        this.identidad = identidad;
+    }
 
     @Override
     public EntityModel<Venta> toModel(Venta venta) {
@@ -69,11 +74,7 @@ public class VentaModelAssembler
             }
         }
 
-        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
-        boolean esAdmin =
-                autenticacion != null
-                        && autenticacion.getAuthorities().stream()
-                                .anyMatch(permiso -> permiso.getAuthority().equals("ADMIN"));
+        boolean esAdmin = identidad.tieneAlguno("ADMIN");
 
         // Evita ofrecer a CLIENTE o VETERINARIO un listado reservado a ADMIN.
         if (esAdmin) {

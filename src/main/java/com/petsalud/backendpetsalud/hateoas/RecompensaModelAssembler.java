@@ -1,6 +1,7 @@
 package com.petsalud.backendpetsalud.hateoas;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.afford;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import com.petsalud.backendpetsalud.controller.RecompensaController;
@@ -28,6 +29,13 @@ public class RecompensaModelAssembler
                                         methodOn(RecompensaController.class)
                                                 .obtenerRecompensaPorId(recompensa.getId()))
                                 .withSelfRel());
+        // HAL-FORMS publica el POST y su cuerpo cuando existe saldo para canjear.
+        if (recompensa.getId() != null && recompensa.getPuntos() != null && recompensa.getPuntos() > 0) {
+            var self = modelo.getRequiredLink("self");
+            modelo.removeLinks();
+            modelo.add(self.andAffordance(afford(methodOn(RecompensaController.class)
+                    .canjearPuntos(recompensa.getId(), null))));
+        }
 
         // Evita publicar rutas incompletas si el titular o su ID están ausentes.
         if (recompensa.getUsuario() != null && recompensa.getUsuario().getId() != null) {

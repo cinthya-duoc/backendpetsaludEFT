@@ -95,10 +95,10 @@ class CitaControllerTest {
         // Simular una consulta sin coincidencias.
         when(citaService.obtenerCitaPorId(99L)).thenReturn(Optional.empty());
 
-        var respuesta = controlador.obtenerCitaPorId(99L);
-
-        assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
-        assertNull(respuesta.getBody());
+        var error = org.junit.jupiter.api.Assertions.assertThrows(
+                com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException.class,
+                () -> controlador.obtenerCitaPorId(99L));
+        assertEquals("Cita no encontrada", error.getMessage());
     }
 
     @Test
@@ -121,12 +121,12 @@ class CitaControllerTest {
     @Test
     void devuelveNoContentAlCancelarUnaCita() {
         // Ejecutar la operación sobre el servicio simulado.
-        var respuesta = controlador.cancelarCita(1L);
+        var respuesta = controlador.eliminarCita(1L);
 
         // Comprobar la respuesta sin contenido y el ID delegado.
         assertEquals(HttpStatus.NO_CONTENT, respuesta.getStatusCode());
         assertNull(respuesta.getBody());
-        verify(citaService).cancelarCita(1L);
+        verify(citaService).eliminarCita(1L);
     }
 
     @Test
