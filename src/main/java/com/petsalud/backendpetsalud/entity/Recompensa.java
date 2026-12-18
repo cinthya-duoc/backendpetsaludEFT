@@ -1,17 +1,18 @@
 package com.petsalud.backendpetsalud.entity;
 
+import com.petsalud.backendpetsalud.validation.Patrones;
 
 import jakarta.persistence.*;
-import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.*;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import org.springframework.hateoas.server.core.Relation;
 
-import com.petsalud.backendpetsalud.validation.Patrones;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "recompensas")
@@ -43,4 +44,35 @@ public class Recompensa {
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    /*
+     * Venta que originó los puntos.
+     *
+     * Es opcional para conservar las recompensas antiguas y manuales.
+     * unique = true impide dos recompensas asociadas a la misma venta.
+     *
+     * No usamos cascada: guardar o eliminar una recompensa
+     * no debe guardar ni eliminar la venta.
+     */
+    @OneToOne
+    @JoinColumn(name = "venta_id", unique = true)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @lombok.ToString.Exclude
+    @lombok.EqualsAndHashCode.Exclude
+    private Venta venta;
+
+    /*
+     * Atención que originó los puntos.
+     *
+     * Es opcional para conservar recompensas manuales y por ventas.
+     * La relación única impide dos recompensas asociadas a la misma atención.
+     *
+     * No usamos cascada: eliminar una recompensa no elimina la atención.
+     */
+    @OneToOne
+    @JoinColumn(name = "servicio_realizado_id", unique = true)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @lombok.ToString.Exclude
+    @lombok.EqualsAndHashCode.Exclude
+    private ServicioRealizado servicioRealizado;
 }

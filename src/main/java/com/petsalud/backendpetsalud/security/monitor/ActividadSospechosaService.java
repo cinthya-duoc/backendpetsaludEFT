@@ -1,6 +1,6 @@
 package com.petsalud.backendpetsalud.security.monitor;
 
-import java.util.Optional;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,12 +8,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import jakarta.servlet.http.HttpServletRequest;
+import java.util.Optional;
 
 /**
- * Monitoreo de actividad sospechosa.
- * Escribe en el log (con fecha y hora) los logins fallidos, bloqueos, tokens inválidos
- * y accesos denegados. El contador de intentos se almacena en MySQL.
+ * Monitoreo de actividad sospechosa. Escribe en el log (con fecha y hora) los logins fallidos,
+ * bloqueos, tokens inválidos y accesos denegados. El contador de intentos se almacena en MySQL.
  * Nunca registra contraseñas ni tokens, y oculta parte del email.
  */
 @Component
@@ -23,10 +22,17 @@ public class ActividadSospechosaService {
     private static final Logger log = LoggerFactory.getLogger("SEGURIDAD");
 
     public void registrarLoginFallido(String email, HttpServletRequest request, int total) {
-        log.warn("LOGIN_FALLIDO email={} ip={} intentos={}/{}", ocultarEmail(email), ip(request),
-                total, LoginAttemptService.MAX_INTENTOS);
+        log.warn(
+                "LOGIN_FALLIDO email={} ip={} intentos={}/{}",
+                ocultarEmail(email),
+                ip(request),
+                total,
+                LoginAttemptService.MAX_INTENTOS);
         if (total == LoginAttemptService.MAX_INTENTOS) {
-            log.warn("CUENTA_BLOQUEADA email={} ip={} minutos={}", ocultarEmail(email), ip(request),
+            log.warn(
+                    "CUENTA_BLOQUEADA email={} ip={} minutos={}",
+                    ocultarEmail(email),
+                    ip(request),
                     LoginAttemptService.MINUTOS_BLOQUEO);
         }
     }
@@ -42,23 +48,35 @@ public class ActividadSospechosaService {
 
     /** Token falso, alterado, vencido, o de un usuario eliminado. */
     public void registrarTokenInvalido(HttpServletRequest request, String motivo) {
-        log.warn("TOKEN_INVALIDO ip={} metodo={} ruta={} motivo={}",
-                ip(request), request.getMethod(), limpiar(request.getRequestURI()), limpiar(motivo));
+        log.warn(
+                "TOKEN_INVALIDO ip={} metodo={} ruta={} motivo={}",
+                ip(request),
+                request.getMethod(),
+                limpiar(request.getRequestURI()),
+                limpiar(motivo));
     }
 
     /** Petición a una ruta protegida sin token. */
     public void registrarSinToken(HttpServletRequest request) {
-        log.info("ACCESO_SIN_TOKEN ip={} metodo={} ruta={}",
-                ip(request), request.getMethod(), limpiar(request.getRequestURI()));
+        log.info(
+                "ACCESO_SIN_TOKEN ip={} metodo={} ruta={}",
+                ip(request),
+                request.getMethod(),
+                limpiar(request.getRequestURI()));
     }
 
     /** Usuario identificado que intentó entrar donde su rol no puede, o a un recurso ajeno. */
     public void registrarAccesoDenegado(HttpServletRequest request) {
-        String usuario = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
-                .map(Authentication::getName)
-                .orElse("desconocido");
-        log.warn("ACCESO_DENEGADO usuario={} ip={} metodo={} ruta={}",
-                ocultarEmail(usuario), ip(request), request.getMethod(), limpiar(request.getRequestURI()));
+        String usuario =
+                Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
+                        .map(Authentication::getName)
+                        .orElse("desconocido");
+        log.warn(
+                "ACCESO_DENEGADO usuario={} ip={} metodo={} ruta={}",
+                ocultarEmail(usuario),
+                ip(request),
+                request.getMethod(),
+                limpiar(request.getRequestURI()));
     }
 
     // ---------- ayudantes ----------

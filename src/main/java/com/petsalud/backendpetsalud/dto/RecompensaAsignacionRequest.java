@@ -1,9 +1,11 @@
 package com.petsalud.backendpetsalud.dto;
 
-import jakarta.validation.constraints.*;
-import com.petsalud.backendpetsalud.validation.Patrones;
 import com.petsalud.backendpetsalud.entity.Recompensa;
+import com.petsalud.backendpetsalud.validation.Patrones;
+
 import io.swagger.v3.oas.annotations.media.Schema;
+
+import jakarta.validation.constraints.*;
 
 /** La asignación requiere puntos positivos; una recompensa ya canjeada puede quedar en cero. */
 public record RecompensaAsignacionRequest(

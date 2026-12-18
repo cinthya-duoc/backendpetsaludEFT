@@ -1,8 +1,13 @@
 package com.petsalud.backendpetsalud.entity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -12,13 +17,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 /**
- * Comprueba la relación Usuario-Mascota en memoria y las restricciones
- * de nombre y especie de la mascota con el validador real.
+ * Comprueba la relación Usuario-Mascota en memoria y las restricciones de nombre y especie de la
+ * mascota con el validador real.
  */
 class UsuarioMascotaTest {
 
@@ -39,21 +40,14 @@ class UsuarioMascotaTest {
     @Test
     void clientePuedeTenerVariasMascotasAsociadas() {
         // Preparar al cliente y ambas direcciones de la relación.
-        Usuario cliente = Usuario.builder()
-                .id(3L)
-                .rol(Rol.CLIENTE)
-                .build();
+        Usuario cliente = Usuario.builder().id(3L).rol(Rol.CLIENTE).build();
 
         Mascota luna = mascotaValida();
         luna.setId(2L);
         luna.setPropietario(cliente);
 
-        Mascota max = Mascota.builder()
-                .id(5L)
-                .nombre("Max")
-                .especie("Gato")
-                .propietario(cliente)
-                .build();
+        Mascota max =
+                Mascota.builder().id(5L).nombre("Max").especie("Gato").propietario(cliente).build();
 
         cliente.setMascotas(List.of(luna, max));
 
@@ -78,9 +72,9 @@ class UsuarioMascotaTest {
         mascota.setNombre(nombre);
 
         // Identificar la infracción del campo evaluado.
-        boolean nombreInvalido = validador.validate(mascota).stream()
-                .anyMatch(error -> error.getPropertyPath()
-                        .toString().equals("nombre"));
+        boolean nombreInvalido =
+                validador.validate(mascota).stream()
+                        .anyMatch(error -> error.getPropertyPath().toString().equals("nombre"));
 
         assertTrue(nombreInvalido);
     }
@@ -92,18 +86,15 @@ class UsuarioMascotaTest {
         Mascota mascota = mascotaValida();
         mascota.setEspecie(especie);
 
-        boolean especieInvalida = validador.validate(mascota).stream()
-                .anyMatch(error -> error.getPropertyPath()
-                        .toString().equals("especie"));
+        boolean especieInvalida =
+                validador.validate(mascota).stream()
+                        .anyMatch(error -> error.getPropertyPath().toString().equals("especie"));
 
         assertTrue(especieInvalida);
     }
 
     private Mascota mascotaValida() {
         // Preparar datos válidos antes de alterar el campo de cada caso.
-        return Mascota.builder()
-                .nombre("Luna")
-                .especie("Perro")
-                .build();
+        return Mascota.builder().nombre("Luna").especie("Perro").build();
     }
 }

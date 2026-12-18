@@ -1,12 +1,13 @@
 package com.petsalud.backendpetsalud.security;
 
-import com.petsalud.backendpetsalud.entity.Rol;
-import com.petsalud.backendpetsalud.entity.Usuario;
-import org.junit.jupiter.api.Test;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.petsalud.backendpetsalud.entity.Rol;
+import com.petsalud.backendpetsalud.entity.Usuario;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 /** Ejecuta el componente real de propiedad con la identidad que emplea el filtro JWT. */
 class PropiedadTest {
@@ -16,8 +17,9 @@ class PropiedadTest {
     @Test
     void permiteCompraCuandoElSolicitanteEsElTitular() {
         var usuario = new UsuarioDetails(Usuario.builder().id(3L).rol(Rol.CLIENTE).build());
-        var autenticacion = UsernamePasswordAuthenticationToken.authenticated(
-                usuario, null, usuario.getAuthorities());
+        var autenticacion =
+                UsernamePasswordAuthenticationToken.authenticated(
+                        usuario, null, usuario.getAuthorities());
 
         assertTrue(propiedad.esUsuario(3L, autenticacion));
     }
@@ -25,8 +27,9 @@ class PropiedadTest {
     @Test
     void rechazaCompraCuandoElSolicitanteEsOtraPersona() {
         var usuario = new UsuarioDetails(Usuario.builder().id(3L).rol(Rol.CLIENTE).build());
-        var autenticacion = UsernamePasswordAuthenticationToken.authenticated(
-                usuario, null, usuario.getAuthorities());
+        var autenticacion =
+                UsernamePasswordAuthenticationToken.authenticated(
+                        usuario, null, usuario.getAuthorities());
 
         assertFalse(propiedad.esUsuario(4L, autenticacion));
     }

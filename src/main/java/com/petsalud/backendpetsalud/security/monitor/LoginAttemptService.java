@@ -1,12 +1,11 @@
 package com.petsalud.backendpetsalud.security.monitor;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.Locale;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.petsalud.backendpetsalud.exception.CuentaBloqueadaException;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,12 +17,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.petsalud.backendpetsalud.exception.CuentaBloqueadaException;
-
-import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
 
 @Service
 public class LoginAttemptService {
@@ -38,8 +38,11 @@ public class LoginAttemptService {
     private final AuthenticationManager authenticationManager;
     private final ActividadSospechosaService monitor;
 
-    public LoginAttemptService(JdbcTemplate jdbc, ObjectMapper json, AuthenticationManager authenticationManager,
-                               ActividadSospechosaService monitor) {
+    public LoginAttemptService(
+            JdbcTemplate jdbc,
+            ObjectMapper json,
+            AuthenticationManager authenticationManager,
+            ActividadSospechosaService monitor) {
         this.jdbc = jdbc;
         this.json = json;
         this.authenticationManager = authenticationManager;
@@ -48,24 +51,38 @@ public class LoginAttemptService {
 
     // La comprobación, el login y el incremento comparten el bloqueo de una fila.
     // Un fallo de credenciales se devuelve al cliente después de confirmar el contador.
-    @Transactional(isolation = Isolation.READ_COMMITTED, noRollbackFor = BadCredentialsException.class)
+    @Transactional(
+            isolation = Isolation.READ_COMMITTED,
+            noRollbackFor = BadCredentialsException.class)
     public UserDetails authenticate(String email, String password, HttpServletRequest request) {
-        String account = jdbc.query("SELECT email FROM usuarios WHERE email = ?",
-                rows -> rows.next() ? rows.getString(1) : email, email);
+        String account =
+                jdbc.query(
+                        "SELECT email FROM usuarios WHERE email = ?",
+                        rows -> rows.next() ? rows.getString(1) : email,
+                        email);
         String key = attemptKey(account, request.getRemoteAddr());
-        jdbc.update("""
+        jdbc.update(
+                """
                 INSERT INTO auth_login_attempts (attempt_key, failures, expires_at_ms)
                 VALUES (?, JSON_ARRAY(), 0)
                 ON DUPLICATE KEY UPDATE attempt_key = attempt_key
-                """, key);
+                """,
+                key);
 
-        AttemptState state = jdbc.queryForObject("""
-                SELECT failures, expires_at_ms, CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000 AS UNSIGNED) AS now_ms
-                FROM auth_login_attempts
-                WHERE attempt_key = ?
-                FOR UPDATE
-                """, (row, index) -> new AttemptState(readFailures(row.getString("failures")),
-                row.getLong("expires_at_ms"), row.getLong("now_ms")), key);
+        AttemptState state =
+                jdbc.queryForObject(
+                        """
+SELECT failures, expires_at_ms, CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000 AS UNSIGNED) AS now_ms
+FROM auth_login_attempts
+WHERE attempt_key = ?
+FOR UPDATE
+""",
+                        (row, index) ->
+                                new AttemptState(
+                                        readFailures(row.getString("failures")),
+                                        row.getLong("expires_at_ms"),
+                                        row.getLong("now_ms")),
+                        key);
 
         if (state.expiresAt() > state.now() && state.failures().size() >= MAX_INTENTOS) {
             monitor.registrarLoginBloqueado(account, request);
@@ -74,8 +91,9 @@ public class LoginAttemptService {
 
         UserDetails user;
         try {
-            var authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(account, password));
+            var authentication =
+                    authenticationManager.authenticate(
+                            UsernamePasswordAuthenticationToken.unauthenticated(account, password));
             user = (UserDetails) authentication.getPrincipal();
         } catch (BadCredentialsException invalid) {
             // Usa la hora de MySQL tras BCrypt para conservar la ventana entre instancias.
@@ -83,8 +101,12 @@ public class LoginAttemptService {
             List<Long> recent = new ArrayList<>(state.failures());
             recent.removeIf(attempt -> attempt <= now - VENTANA_MS);
             recent.add(now);
-            jdbc.update("UPDATE auth_login_attempts SET failures = ?, expires_at_ms = ? WHERE attempt_key = ?",
-                    writeFailures(recent), now + VENTANA_MS, key);
+            jdbc.update(
+                    "UPDATE auth_login_attempts SET failures = ?, expires_at_ms = ? WHERE"
+                            + " attempt_key = ?",
+                    writeFailures(recent),
+                    now + VENTANA_MS,
+                    key);
             monitor.registrarLoginFallido(account, request, recent.size());
             throw invalid;
         }
@@ -97,23 +119,33 @@ public class LoginAttemptService {
     @Scheduled(initialDelay = 300000, fixedDelay = 300000)
     public void deleteExpiredAttempts() {
         long now = databaseTime();
-        List<String> keys = jdbc.queryForList("""
-                SELECT attempt_key FROM auth_login_attempts
-                WHERE expires_at_ms <= ?
-                ORDER BY expires_at_ms
-                LIMIT 1000
-                """, String.class, now);
+        List<String> keys =
+                jdbc.queryForList(
+                        """
+                        SELECT attempt_key FROM auth_login_attempts
+                        WHERE expires_at_ms <= ?
+                        ORDER BY expires_at_ms
+                        LIMIT 1000
+                        """,
+                        String.class,
+                        now);
         for (String key : keys) {
-            jdbc.update("DELETE FROM auth_login_attempts WHERE attempt_key = ? AND expires_at_ms <= ?", key, now);
+            jdbc.update(
+                    "DELETE FROM auth_login_attempts WHERE attempt_key = ? AND expires_at_ms <= ?",
+                    key,
+                    now);
         }
     }
 
     private long databaseTime() {
-        return jdbc.queryForObject("SELECT CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000 AS UNSIGNED)", Long.class);
+        return jdbc.queryForObject(
+                "SELECT CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000 AS UNSIGNED)", Long.class);
     }
 
     private static String attemptKey(String email, String address) {
-        byte[] input = (email.trim().toLowerCase(Locale.ROOT) + "|" + address).getBytes(StandardCharsets.UTF_8);
+        byte[] input =
+                (email.trim().toLowerCase(Locale.ROOT) + "|" + address)
+                        .getBytes(StandardCharsets.UTF_8);
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
         } catch (NoSuchAlgorithmException unavailable) {
@@ -137,6 +169,5 @@ public class LoginAttemptService {
         }
     }
 
-    private record AttemptState(List<Long> failures, long expiresAt, long now) {
-    }
+    private record AttemptState(List<Long> failures, long expiresAt, long now) {}
 }

@@ -1,6 +1,9 @@
 package com.petsalud.backendpetsalud.hateoas;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.petsalud.backendpetsalud.entity.*;
+
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -9,37 +12,55 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.*;
+
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Verifica enlaces dinámicos sin alterar datos comerciales ni consultar repositorios. */
 class VentaModelAssemblerTest {
-    private final VentaModelAssembler assembler = new VentaModelAssembler();
+    private final VentaModelAssembler assembler = new VentaModelAssembler(new com.petsalud.backendpetsalud.security.IdentidadActual());
+
     @BeforeEach
     void prepararPeticion() {
         SecurityContextHolder.clearContext();
         var request = new MockHttpServletRequest();
-        request.setScheme("https"); request.setServerName("api.petsalud.test"); request.setServerPort(443);
+        request.setScheme("https");
+        request.setServerName("api.petsalud.test");
+        request.setServerPort(443);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
     }
+
     @AfterEach
     void limpiarContextos() {
-        SecurityContextHolder.clearContext(); RequestContextHolder.resetRequestAttributes();
+        SecurityContextHolder.clearContext();
+        RequestContextHolder.resetRequestAttributes();
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"CLIENTE", "VETERINARIO", "ADMIN"})
     void generaEnlacesDesdeLosIdsDelRecursoYRespetaElRol(String rol) {
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                "usuario", "no-utilizada", List.of(new SimpleGrantedAuthority(rol))));
+        SecurityContextHolder.getContext()
+                .setAuthentication(
+                        new UsernamePasswordAuthenticationToken(
+                                "usuario",
+                                "no-utilizada",
+                                List.of(new SimpleGrantedAuthority(rol))));
         var primero = Producto.builder().id(91L).build();
         var segundo = Producto.builder().id(92L).build();
         var usuario = Usuario.builder().id(42L).build();
-        var venta = Venta.builder().id(18L).usuario(usuario).productos(List.of(primero, segundo)).build();
+        var venta =
+                Venta.builder()
+                        .id(18L)
+                        .usuario(usuario)
+                        .productos(List.of(primero, segundo))
+                        .build();
         var modelo = assembler.toModel(venta);
         assertSame(venta, modelo.getContent());
-        assertEquals("https://api.petsalud.test/api/ventas/18", modelo.getRequiredLink("self").getHref());
-        assertEquals("https://api.petsalud.test/api/ventas/usuario/42", modelo.getRequiredLink("ventas-usuario").getHref());
+        assertEquals(
+                "https://api.petsalud.test/api/ventas/18",
+                modelo.getRequiredLink("self").getHref());
+        assertEquals(
+                "https://api.petsalud.test/api/ventas/usuario/42",
+                modelo.getRequiredLink("ventas-usuario").getHref());
         var productos = modelo.getLinks("productos");
         assertEquals(2, productos.size());
         assertEquals("https://api.petsalud.test/api/productos/91", productos.get(0).getHref());
@@ -59,8 +80,14 @@ class VentaModelAssemblerTest {
 
     @Test
     void ignoraProductosNulosOSinIdYUsuarioSinId() {
-        var venta = Venta.builder().id(18L).usuario(new Usuario())
-                .productos(java.util.Arrays.asList(null, new Producto(), Producto.builder().id(91L).build())).build();
+        var venta =
+                Venta.builder()
+                        .id(18L)
+                        .usuario(new Usuario())
+                        .productos(
+                                java.util.Arrays.asList(
+                                        null, new Producto(), Producto.builder().id(91L).build()))
+                        .build();
         var modelo = assembler.toModel(venta);
         assertFalse(modelo.hasLink("ventas-usuario"));
         assertEquals(1, modelo.getLinks("productos").size());

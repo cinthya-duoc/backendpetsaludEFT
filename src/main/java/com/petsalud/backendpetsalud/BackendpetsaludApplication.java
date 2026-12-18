@@ -8,8 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class BackendpetsaludApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(BackendpetsaludApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(BackendpetsaludApplication.class, args);
+    }
 }

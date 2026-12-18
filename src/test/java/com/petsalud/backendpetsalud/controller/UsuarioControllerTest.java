@@ -1,8 +1,16 @@
 package com.petsalud.backendpetsalud.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.petsalud.backendpetsalud.dto.ActualizarUsuarioRequest;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -13,35 +21,27 @@ import org.springframework.http.HttpStatus;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 /**
- * Prueba las respuestas del controlador de usuarios con un servicio simulado.
- * También verifica cómo se convierten los datos editables de la solicitud.
+ * Prueba las respuestas del controlador de usuarios con un servicio simulado. También verifica cómo
+ * se convierten los datos editables de la solicitud.
  */
 @ExtendWith(MockitoExtension.class)
 class UsuarioControllerTest {
 
-    @Mock
-    private UsuarioService usuarioService;
+    @Mock private UsuarioService usuarioService;
 
-    @InjectMocks
-    private UsuarioController controlador;
+    @InjectMocks private UsuarioController controlador;
 
     @Test
     void devuelveOkConElUsuarioRegistrado() {
-        Usuario solicitud = Usuario.builder()
-                .nombre("Ana")
-                .apellido("Perez")
-                .email("cliente@example.test")
-                .direccion("Avenida de prueba 123")
-                .password("Prueba123")
-                .build();
+        Usuario solicitud =
+                Usuario.builder()
+                        .nombre("Ana")
+                        .apellido("Perez")
+                        .email("cliente@example.test")
+                        .direccion("Avenida de prueba 123")
+                        .password("Prueba123")
+                        .build();
         Usuario guardado = Usuario.builder().id(3L).nombre("Ana").build();
 
         when(usuarioService.registrarUsuario(solicitud)).thenReturn(guardado);
@@ -72,8 +72,7 @@ class UsuarioControllerTest {
         solicitud.setDireccion("Avenida Nueva 456");
 
         Usuario actualizado = Usuario.builder().id(3L).nombre("Maria").build();
-        when(usuarioService.actualizarUsuario(eq(3L), any(Usuario.class)))
-                .thenReturn(actualizado);
+        when(usuarioService.actualizarUsuario(eq(3L), any(Usuario.class))).thenReturn(actualizado);
 
         var respuesta = controlador.actualizarUsuario(3L, solicitud);
 

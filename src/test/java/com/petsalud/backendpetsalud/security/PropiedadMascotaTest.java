@@ -1,9 +1,13 @@
 package com.petsalud.backendpetsalud.security;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -14,25 +18,19 @@ import org.springframework.security.core.Authentication;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class PropiedadMascotaTest {
 
-    @Mock
-    private MascotaRepository mascotaRepository;
+    @Mock private MascotaRepository mascotaRepository;
 
     // Ejecutamos Propiedad real con el repositorio simulado.
-    @InjectMocks
-    private Propiedad propiedad;
+    @InjectMocks private Propiedad propiedad;
 
     @Test
     void reconoceAlPropietarioDeLaMascota() {
         Mascota mascota = mascotaConPropietario(3L);
 
-        when(mascotaRepository.findById(2L))
-                .thenReturn(Optional.of(mascota));
+        when(mascotaRepository.findById(2L)).thenReturn(Optional.of(mascota));
 
         assertTrue(propiedad.esDuenoDeMascota(2L, autenticacionDe(3L)));
         verify(mascotaRepository).findById(2L);
@@ -42,16 +40,14 @@ class PropiedadMascotaTest {
     void rechazaAUnClienteDistintoDelPropietario() {
         Mascota mascota = mascotaConPropietario(3L);
 
-        when(mascotaRepository.findById(2L))
-                .thenReturn(Optional.of(mascota));
+        when(mascotaRepository.findById(2L)).thenReturn(Optional.of(mascota));
 
         assertFalse(propiedad.esDuenoDeMascota(2L, autenticacionDe(5L)));
     }
 
     @Test
     void rechazaUnaMascotaInexistente() {
-        when(mascotaRepository.findById(99L))
-                .thenReturn(Optional.empty());
+        when(mascotaRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertFalse(propiedad.esDuenoDeMascota(99L, autenticacionDe(3L)));
     }
@@ -61,8 +57,7 @@ class PropiedadMascotaTest {
         Mascota mascota = new Mascota();
         mascota.setId(2L);
 
-        when(mascotaRepository.findById(2L))
-                .thenReturn(Optional.of(mascota));
+        when(mascotaRepository.findById(2L)).thenReturn(Optional.of(mascota));
 
         assertFalse(propiedad.esDuenoDeMascota(2L, autenticacionDe(3L)));
     }
@@ -95,7 +90,6 @@ class PropiedadMascotaTest {
         UsuarioDetails identidad = new UsuarioDetails(usuario);
 
         return UsernamePasswordAuthenticationToken.authenticated(
-                identidad, null, identidad.getAuthorities()
-        );
+                identidad, null, identidad.getAuthorities());
     }
 }

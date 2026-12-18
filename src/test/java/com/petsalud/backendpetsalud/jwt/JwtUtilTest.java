@@ -1,13 +1,14 @@
 package com.petsalud.backendpetsalud.jwt;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import io.jsonwebtoken.JwtException;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Base64;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class JwtUtilTest {
 
@@ -19,12 +20,7 @@ class JwtUtilTest {
     }
 
     private JwtUtil validadorConClave(int valor) {
-        return new JwtUtil(
-                claveDePrueba(valor),
-                "petsalud-api",
-                "petsalud-clientes",
-                900_000
-        );
+        return new JwtUtil(claveDePrueba(valor), "petsalud-api", "petsalud-clientes", 900_000);
     }
 
     private UserDetails usuarioConPassword(String password) {
@@ -45,13 +41,10 @@ class JwtUtilTest {
         assertAll(
                 () -> assertEquals(usuario.getUsername(), claims.getSubject()),
                 () -> assertEquals("petsalud-api", claims.getIssuer()),
-                () -> assertTrue(
-                        claims.getAudience().contains("petsalud-clientes")),
+                () -> assertTrue(claims.getAudience().contains("petsalud-clientes")),
                 () -> assertNotNull(claims.getId()),
                 () -> assertEquals(36, claims.getId().length()),
-                () -> assertTrue(
-                        jwtUtil.matchesCurrentCredentials(claims, usuario))
-        );
+                () -> assertTrue(jwtUtil.matchesCurrentCredentials(claims, usuario)));
     }
 
     @Test
@@ -59,9 +52,7 @@ class JwtUtilTest {
         JwtUtil emisor = validadorConClave(1);
         JwtUtil receptor = validadorConClave(2);
 
-        String token = emisor.getToken(
-                usuarioConPassword("hash-de-prueba")
-        );
+        String token = emisor.getToken(usuarioConPassword("hash-de-prueba"));
 
         // La firma debe rechazarse aunque el token tenga estructura válida.
         assertThrows(JwtException.class, () -> receptor.validate(token));
@@ -87,17 +78,14 @@ class JwtUtilTest {
         java.time.Instant ahora = java.time.Instant.now();
 
         // Venció hace un minuto: no necesitamos esperar ni usar pausas.
-        String token = crearToken(
-                "petsalud-api",
-                "petsalud-clientes",
-                ahora.minusSeconds(120),
-                ahora.minusSeconds(60)
-        );
+        String token =
+                crearToken(
+                        "petsalud-api",
+                        "petsalud-clientes",
+                        ahora.minusSeconds(120),
+                        ahora.minusSeconds(60));
 
-        assertThrows(
-                io.jsonwebtoken.ExpiredJwtException.class,
-                () -> jwtUtil.validate(token)
-        );
+        assertThrows(io.jsonwebtoken.ExpiredJwtException.class, () -> jwtUtil.validate(token));
     }
 
     @Test
@@ -105,17 +93,14 @@ class JwtUtilTest {
         JwtUtil jwtUtil = validadorConClave(1);
         java.time.Instant ahora = java.time.Instant.now();
 
-        String token = crearToken(
-                "otro-emisor",
-                "petsalud-clientes",
-                ahora.minusSeconds(1),
-                ahora.plusSeconds(300)
-        );
+        String token =
+                crearToken(
+                        "otro-emisor",
+                        "petsalud-clientes",
+                        ahora.minusSeconds(1),
+                        ahora.plusSeconds(300));
 
-        assertThrows(
-                io.jsonwebtoken.IncorrectClaimException.class,
-                () -> jwtUtil.validate(token)
-        );
+        assertThrows(io.jsonwebtoken.IncorrectClaimException.class, () -> jwtUtil.validate(token));
     }
 
     @Test
@@ -123,17 +108,14 @@ class JwtUtilTest {
         JwtUtil jwtUtil = validadorConClave(1);
         java.time.Instant ahora = java.time.Instant.now();
 
-        String token = crearToken(
-                "petsalud-api",
-                "otra-audiencia",
-                ahora.minusSeconds(1),
-                ahora.plusSeconds(300)
-        );
+        String token =
+                crearToken(
+                        "petsalud-api",
+                        "otra-audiencia",
+                        ahora.minusSeconds(1),
+                        ahora.plusSeconds(300));
 
-        assertThrows(
-                io.jsonwebtoken.IncorrectClaimException.class,
-                () -> jwtUtil.validate(token)
-        );
+        assertThrows(io.jsonwebtoken.IncorrectClaimException.class, () -> jwtUtil.validate(token));
     }
 
     // Construye tokens firmados para variar las condiciones de cada escenario.
@@ -143,20 +125,21 @@ class JwtUtilTest {
             java.time.Instant emision,
             java.time.Instant vencimiento) {
 
-        var clave = io.jsonwebtoken.security.Keys.hmacShaKeyFor(
-                Base64.getDecoder().decode(claveDePrueba(1))
-        );
+        var clave =
+                io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                        Base64.getDecoder().decode(claveDePrueba(1)));
 
         return io.jsonwebtoken.Jwts.builder()
                 .id(java.util.UUID.randomUUID().toString())
                 .subject("empleado@example.test")
                 .issuer(emisor)
-                .audience().add(audiencia).and()
+                .audience()
+                .add(audiencia)
+                .and()
                 .issuedAt(java.util.Date.from(emision))
                 .expiration(java.util.Date.from(vencimiento))
                 .claim("credential_version", "version-de-prueba")
                 .signWith(clave, io.jsonwebtoken.Jwts.SIG.HS256)
                 .compact();
     }
-
 }

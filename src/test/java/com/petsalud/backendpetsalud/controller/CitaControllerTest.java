@@ -1,42 +1,41 @@
 package com.petsalud.backendpetsalud.controller;
 
-import com.petsalud.backendpetsalud.hateoas.CitaModelAssembler;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.AfterEach;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.petsalud.backendpetsalud.entity.Cita;
+import com.petsalud.backendpetsalud.hateoas.CitaModelAssembler;
 import com.petsalud.backendpetsalud.service.CitaService;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 /**
- * Comprueba las respuestas y los datos delegados al servicio.
- * El servicio se simula para aislar la lógica del controlador.
+ * Comprueba las respuestas y los datos delegados al servicio. El servicio se simula para aislar la
+ * lógica del controlador.
  */
 @ExtendWith(MockitoExtension.class)
 class CitaControllerTest {
 
-    @Mock
-    private CitaService citaService;
+    @Mock private CitaService citaService;
 
-    @InjectMocks
-    private CitaController controlador;
+    @InjectMocks private CitaController controlador;
 
     @BeforeEach
     void prepararPeticionParaEnlaces() {
@@ -57,20 +56,18 @@ class CitaControllerTest {
     void devuelveLaCitaCreadaConRespuestaOk() {
         // Preparar la respuesta que entregaría el servicio.
         LocalDateTime fecha = LocalDateTime.of(2027, 1, 20, 10, 0);
-        Cita cita = Cita.builder()
-                .id(1L)
-                .fechaHora(fecha)
-                .estado("Agendada")
-                .motivo("Control general")
-                .build();
+        Cita cita =
+                Cita.builder()
+                        .id(1L)
+                        .fechaHora(fecha)
+                        .estado("Agendada")
+                        .motivo("Control general")
+                        .build();
 
-        when(citaService.agendarCita(2L, 4L, fecha, "Control general"))
-                .thenReturn(cita);
+        when(citaService.agendarCita(2L, 4L, fecha, "Control general")).thenReturn(cita);
 
         // Ejecutar el controlador y comprobar su respuesta.
-        var respuesta = controlador.agendarCita(
-                2L, 4L, fecha, "Control general"
-        );
+        var respuesta = controlador.agendarCita(2L, 4L, fecha, "Control general");
 
         assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
         assertNotNull(respuesta.getBody());
@@ -83,8 +80,7 @@ class CitaControllerTest {
     void devuelveOkCuandoLaCitaExiste() {
         // Simular una consulta que encuentra el registro.
         Cita cita = Cita.builder().id(1L).estado("Agendada").build();
-        when(citaService.obtenerCitaPorId(1L))
-                .thenReturn(Optional.of(cita));
+        when(citaService.obtenerCitaPorId(1L)).thenReturn(Optional.of(cita));
 
         var respuesta = controlador.obtenerCitaPorId(1L);
 
@@ -97,25 +93,20 @@ class CitaControllerTest {
     @Test
     void devuelveNotFoundCuandoLaCitaNoExiste() {
         // Simular una consulta sin coincidencias.
-        when(citaService.obtenerCitaPorId(99L))
-                .thenReturn(Optional.empty());
+        when(citaService.obtenerCitaPorId(99L)).thenReturn(Optional.empty());
 
-        var respuesta = controlador.obtenerCitaPorId(99L);
-
-        assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
-        assertNull(respuesta.getBody());
+        var error = org.junit.jupiter.api.Assertions.assertThrows(
+                com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException.class,
+                () -> controlador.obtenerCitaPorId(99L));
+        assertEquals("Cita no encontrada", error.getMessage());
     }
 
     @Test
     void devuelveLaCitaConElEstadoActualizado() {
         // Simular la cita que devuelve el servicio después del cambio.
-        Cita actualizada = Cita.builder()
-                .id(1L)
-                .estado("Completada")
-                .build();
+        Cita actualizada = Cita.builder().id(1L).estado("Completada").build();
 
-        when(citaService.actualizarEstadoCita(1L, "Completada"))
-                .thenReturn(actualizada);
+        when(citaService.actualizarEstadoCita(1L, "Completada")).thenReturn(actualizada);
 
         var respuesta = controlador.actualizarEstadoCita(1L, "Completada");
 
@@ -130,19 +121,17 @@ class CitaControllerTest {
     @Test
     void devuelveNoContentAlCancelarUnaCita() {
         // Ejecutar la operación sobre el servicio simulado.
-        var respuesta = controlador.cancelarCita(1L);
+        var respuesta = controlador.eliminarCita(1L);
 
         // Comprobar la respuesta sin contenido y el ID delegado.
         assertEquals(HttpStatus.NO_CONTENT, respuesta.getStatusCode());
         assertNull(respuesta.getBody());
-        verify(citaService).cancelarCita(1L);
+        verify(citaService).eliminarCita(1L);
     }
 
     @Test
     void devuelveLasCitasDeLaMascotaConRespuestaOk() {
-        List<Cita> citas = List.of(
-                Cita.builder().id(10L).estado("Agendada").build()
-        );
+        List<Cita> citas = List.of(Cita.builder().id(10L).estado("Agendada").build());
 
         when(citaService.listarCitasPorMascota(2L)).thenReturn(citas);
 
@@ -150,17 +139,18 @@ class CitaControllerTest {
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
         assertNotNull(respuesta.getBody());
-        assertEquals(citas, respuesta.getBody().getContent().stream()
-                .map(modelo -> modelo.getContent()).toList());
+        assertEquals(
+                citas,
+                respuesta.getBody().getContent().stream()
+                        .map(modelo -> modelo.getContent())
+                        .toList());
         org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).listarCitasPorMascota(2L);
     }
 
     @Test
     void devuelveLasCitasDelEmpleadoConRespuestaOk() {
-        List<Cita> citas = List.of(
-                Cita.builder().id(10L).estado("Agendada").build()
-        );
+        List<Cita> citas = List.of(Cita.builder().id(10L).estado("Agendada").build());
 
         when(citaService.listarCitasPorVeterinario(4L)).thenReturn(citas);
 
@@ -168,8 +158,11 @@ class CitaControllerTest {
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
         assertNotNull(respuesta.getBody());
-        assertEquals(citas, respuesta.getBody().getContent().stream()
-                .map(modelo -> modelo.getContent()).toList());
+        assertEquals(
+                citas,
+                respuesta.getBody().getContent().stream()
+                        .map(modelo -> modelo.getContent())
+                        .toList());
         org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).listarCitasPorVeterinario(4L);
     }
@@ -179,8 +172,7 @@ class CitaControllerTest {
         LocalDateTime inicio = LocalDateTime.of(2026, 12, 1, 8, 0);
         LocalDateTime fin = LocalDateTime.of(2026, 12, 1, 18, 0);
 
-        when(citaService.listarCitasEntreFechas(inicio, fin))
-                .thenReturn(List.of());
+        when(citaService.listarCitasEntreFechas(inicio, fin)).thenReturn(List.of());
 
         var respuesta = controlador.listarCitasEntreFechas(inicio, fin);
 
@@ -191,5 +183,4 @@ class CitaControllerTest {
         org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).listarCitasEntreFechas(inicio, fin);
     }
-
 }

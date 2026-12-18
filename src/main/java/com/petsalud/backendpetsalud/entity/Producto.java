@@ -1,17 +1,20 @@
 package com.petsalud.backendpetsalud.entity;
 
+import com.petsalud.backendpetsalud.validation.Patrones;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.persistence.*;
-import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.*;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
+import org.springframework.hateoas.server.core.Relation;
 
-import com.petsalud.backendpetsalud.validation.Patrones;
+import java.math.BigDecimal;
 
 @Relation(itemRelation = "producto", collectionRelation = "productos")
 @Entity
@@ -26,7 +29,8 @@ public class Producto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank @Size(min = 2, max = 100)
+    @NotBlank
+    @Size(min = 2, max = 100)
     @Pattern(regexp = Patrones.TEXTO_SEGURO, message = "Contiene caracteres no permitidos")
     private String nombre;
 
@@ -43,10 +47,18 @@ public class Producto {
     @NotNull
     @Min(value = 0, message = "El stock no puede ser negativo")
     @Max(value = 100000, message = "Stock fuera de rango")
-    private Integer stock;
+    /*
+     * Columna histórica del modelo anterior, conservada para no perder datos.
+     * Las existencias vigentes pertenecen a InventarioSucursal.
+     * No se recibe ni se publica mediante JSON.
+     */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Schema(hidden = true)
+    @Builder.Default
+    private Integer stock = 0;
 
-    @NotBlank @Size(max = 50)
+    @NotBlank
+    @Size(max = 50)
     @Pattern(regexp = Patrones.NOMBRE, message = "Solo puede contener letras")
     private String categoria;
 }
-

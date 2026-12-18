@@ -1,22 +1,23 @@
 package com.petsalud.backendpetsalud.entity;
 
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.provider.EnumSource;
-
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+
 /**
- * Comprueba las restricciones de la entidad Usuario con el validador real.
- * Estas pruebas se ejecutan sin iniciar Spring ni conectar MySQL.
+ * Comprueba las restricciones de la entidad Usuario con el validador real. Estas pruebas se
+ * ejecutan sin iniciar Spring ni conectar MySQL.
  */
 class UsuarioValidacionTest {
 
@@ -44,9 +45,9 @@ class UsuarioValidacionTest {
         usuario.setNombre(nombre);
 
         // Comprobar que la infracción corresponde al campo evaluado.
-        boolean nombreInvalido = validador.validate(usuario).stream()
-                .anyMatch(error -> error.getPropertyPath()
-                        .toString().equals("nombre"));
+        boolean nombreInvalido =
+                validador.validate(usuario).stream()
+                        .anyMatch(error -> error.getPropertyPath().toString().equals("nombre"));
 
         assertTrue(nombreInvalido);
     }
@@ -59,9 +60,9 @@ class UsuarioValidacionTest {
         usuario.setEmail(correo);
 
         // Verificar que el correo ausente, vacío o con espacios sea inválido.
-        boolean correoInvalido = validador.validate(usuario).stream()
-                .anyMatch(error -> error.getPropertyPath()
-                        .toString().equals("email"));
+        boolean correoInvalido =
+                validador.validate(usuario).stream()
+                        .anyMatch(error -> error.getPropertyPath().toString().equals("email"));
 
         assertTrue(correoInvalido);
     }
@@ -73,9 +74,9 @@ class UsuarioValidacionTest {
         usuario.setRol(null);
 
         // Exigir que el validador detecte el campo obligatorio.
-        boolean rolInvalido = validador.validate(usuario, Usuario.CuentaCompleta.class).stream()
-                .anyMatch(error -> error.getPropertyPath()
-                        .toString().equals("rol"));
+        boolean rolInvalido =
+                validador.validate(usuario, Usuario.CuentaCompleta.class).stream()
+                        .anyMatch(error -> error.getPropertyPath().toString().equals("rol"));
 
         assertTrue(rolInvalido);
     }
@@ -87,9 +88,9 @@ class UsuarioValidacionTest {
         Usuario usuario = usuarioValido();
         usuario.setRol(rol);
 
-        boolean rolInvalido = validador.validate(usuario, Usuario.CuentaCompleta.class).stream()
-                .anyMatch(error -> error.getPropertyPath()
-                        .toString().equals("rol"));
+        boolean rolInvalido =
+                validador.validate(usuario, Usuario.CuentaCompleta.class).stream()
+                        .anyMatch(error -> error.getPropertyPath().toString().equals("rol"));
 
         assertFalse(rolInvalido);
     }

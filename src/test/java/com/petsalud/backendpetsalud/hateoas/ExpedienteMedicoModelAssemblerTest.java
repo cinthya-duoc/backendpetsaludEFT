@@ -1,37 +1,50 @@
 package com.petsalud.backendpetsalud.hateoas;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.petsalud.backendpetsalud.entity.*;
+
 import org.junit.jupiter.api.*;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.*;
+
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
 
 /** Verifica enlaces dinámicos y su adaptación al rol sin consultar una base de datos. */
 class ExpedienteMedicoModelAssemblerTest {
-    private final ExpedienteMedicoModelAssembler assembler = new ExpedienteMedicoModelAssembler();
+    private final ExpedienteMedicoModelAssembler assembler = new ExpedienteMedicoModelAssembler(new com.petsalud.backendpetsalud.security.IdentidadActual());
 
     @BeforeEach
     void prepararPeticion() {
         SecurityContextHolder.clearContext();
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setScheme("https"); request.setServerName("api.petsalud.test"); request.setServerPort(443);
+        request.setScheme("https");
+        request.setServerName("api.petsalud.test");
+        request.setServerPort(443);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
     }
+
     @AfterEach
     void limpiarContextos() {
         SecurityContextHolder.clearContext();
         RequestContextHolder.resetRequestAttributes();
     }
+
     private void autenticar(String rol) {
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                "usuario", "no-utilizada", List.of(new SimpleGrantedAuthority(rol))));
+        SecurityContextHolder.getContext()
+                .setAuthentication(
+                        new UsernamePasswordAuthenticationToken(
+                                "usuario",
+                                "no-utilizada",
+                                List.of(new SimpleGrantedAuthority(rol))));
     }
+
     private ExpedienteMedico registro() {
-        Mascota mascota = new Mascota(); mascota.setId(25L);
+        Mascota mascota = new Mascota();
+        mascota.setId(25L);
         return ExpedienteMedico.builder().id(18L).mascota(mascota).build();
     }
 
@@ -39,13 +52,22 @@ class ExpedienteMedicoModelAssemblerTest {
     @org.junit.jupiter.params.provider.ValueSource(strings = {"VETERINARIO", "ADMIN"})
     void personalRecibeCuatroEnlacesConIdsYServidorDinamicos(String rol) {
         autenticar(rol);
-        var registro = registro(); var modelo = assembler.toModel(registro);
+        var registro = registro();
+        var modelo = assembler.toModel(registro);
         assertSame(registro, modelo.getContent());
         assertEquals(4, modelo.getLinks().toList().size());
-        assertEquals("https://api.petsalud.test/api/expedientes/18", modelo.getRequiredLink("self").getHref());
-        assertEquals("https://api.petsalud.test/api/mascotas/25", modelo.getRequiredLink("mascota").getHref());
-        assertEquals("https://api.petsalud.test/api/expedientes/mascota/25", modelo.getRequiredLink("historial-mascota").getHref());
-        assertEquals("https://api.petsalud.test/api/citas/mascota/25", modelo.getRequiredLink("citas-mascota").getHref());
+        assertEquals(
+                "https://api.petsalud.test/api/expedientes/18",
+                modelo.getRequiredLink("self").getHref());
+        assertEquals(
+                "https://api.petsalud.test/api/mascotas/25",
+                modelo.getRequiredLink("mascota").getHref());
+        assertEquals(
+                "https://api.petsalud.test/api/expedientes/mascota/25",
+                modelo.getRequiredLink("historial-mascota").getHref());
+        assertEquals(
+                "https://api.petsalud.test/api/citas/mascota/25",
+                modelo.getRequiredLink("citas-mascota").getHref());
     }
 
     @Test

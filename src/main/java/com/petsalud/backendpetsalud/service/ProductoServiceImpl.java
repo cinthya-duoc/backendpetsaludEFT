@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.service;
 
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,16 +12,18 @@ import java.util.Optional;
 @Service
 public class ProductoServiceImpl implements ProductoService {
 
-    @Autowired
-    private ProductoRepository productoRepository;
+    @Autowired private ProductoRepository productoRepository;
 
     @Override
     public Producto agregarProducto(Producto producto) {
         // Verificar si el producto ya existe
-        Optional<Producto> productoExistente = productoRepository.findByNombre(producto.getNombre());
+        Optional<Producto> productoExistente =
+                productoRepository.findByNombre(producto.getNombre());
         if (productoExistente.isPresent()) {
             throw new IllegalArgumentException("El producto ya existe");
         }
+        // El alta del catálogo no crea existencias: se registran por sucursal.
+        producto.setStock(0);
         return productoRepository.save(producto);
     }
 
@@ -31,14 +34,18 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public Producto actualizarProducto(Long id, Producto productoActualizado) {
-        return productoRepository.findById(id).map(producto -> {
-            producto.setNombre(productoActualizado.getNombre());
-            producto.setDescripcion(productoActualizado.getDescripcion());
-            producto.setPrecio(productoActualizado.getPrecio());
-            producto.setStock(productoActualizado.getStock());
-            producto.setCategoria(productoActualizado.getCategoria());
-            return productoRepository.save(producto);
-        }).orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+        return productoRepository
+                .findById(id)
+                .map(
+                        producto -> {
+                            producto.setNombre(productoActualizado.getNombre());
+                            producto.setDescripcion(productoActualizado.getDescripcion());
+                            producto.setPrecio(productoActualizado.getPrecio());
+                            // Editar el catálogo no modifica existencias ni el stock histórico.
+                            producto.setCategoria(productoActualizado.getCategoria());
+                            return productoRepository.save(producto);
+                        })
+                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
     }
 
     @Override
@@ -46,7 +53,8 @@ public class ProductoServiceImpl implements ProductoService {
     public void eliminarProducto(Long id) {
         // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
         if (!productoRepository.existsById(id)) {
-            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException(
+                    "Recurso no encontrado");
         }
         productoRepository.deleteById(id);
     }
