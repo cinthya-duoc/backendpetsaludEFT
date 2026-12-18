@@ -396,5 +396,4 @@ La entrega requiere PDF según la plantilla AVA, evidencias seleccionadas, justi
 La arquitectura monolítica está autorizada por el profesor. Quedan como límites técnicos: reintentos de compra sin clave de idempotencia, atenciones sin sucursal y generación de recordatorios solo dentro de su ventana.
 
 ## Presentación
-
-[](videos/presentacion_petsalud.mp4)
+El video de presentación se encuentra dentro de la carpeta videos (`./videos`), con el nombre `presentacion_petsalud.mp4`.
