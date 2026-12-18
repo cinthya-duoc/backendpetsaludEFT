@@ -394,3 +394,7 @@ La persistencia se verificó mediante PUT seguido de GET.
 La entrega requiere PDF según la plantilla AVA, evidencias seleccionadas, justificación de decisiones, responsables por etapa y cronograma. También un video con participación de todo el equipo, funcionamiento, pruebas, seguridad, documentación y conclusiones. El repositorio debe ser público y contener la presentación solicitada.
 
 La arquitectura monolítica está autorizada por el profesor. Quedan como límites técnicos: reintentos de compra sin clave de idempotencia, atenciones sin sucursal y generación de recordatorios solo dentro de su ventana.
+
+## Presentación
+
+[](videos/presentacion_petsalud.mp4)
